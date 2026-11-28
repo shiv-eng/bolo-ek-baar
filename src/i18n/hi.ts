@@ -184,3 +184,23 @@ export const ui = {
   readAloud: 'सुनाइए',
   back: 'वापस',
 } as const;
+
+// Ordinal words that the parser recognises for pregnancy month (PRD 6.3).
+// Devanagari forms are matched after normalisation; Roman forms by loose spelling.
+export const ordinalWords: Array<[number, string[]]> = [
+  [1, ['पहला', 'पहले', 'pehla', 'pahla', 'pehle', 'first']],
+  [2, ['दूसरा', 'दूसरे', 'doosra', 'dusra', 'doosre', 'dusre', 'second']],
+  [3, ['तीसरा', 'तीसरे', 'teesra', 'tisra', 'teesre', 'third']],
+  [4, ['चौथा', 'चौथे', 'chautha', 'chotha', 'chauthe', 'fourth']],
+  [5, ['पांचवां', 'पांचवा', 'पांचवें', 'पंचवां', 'paanchva', 'panchva', 'paanchvan', 'panchvan', 'paanchve', 'fifth']],
+  [6, ['छठा', 'छठवां', 'छठे', 'छठवें', 'chhatha', 'chatha', 'chhata', 'chhathva', 'chhathe', 'sixth']],
+  [7, ['सातवां', 'सातवा', 'सातवें', 'saatvaan', 'satvan', 'saatva', 'saatvan', 'saatve', 'seventh']],
+  [8, ['आठवां', 'आठवा', 'आठवें', 'aathvaan', 'athvan', 'aathva', 'aathvan', 'aathve', 'eighth']],
+  [9, ['नौवां', 'नौवा', 'नौवें', 'नवां', 'नवें', 'nauvaan', 'nauva', 'nauvan', 'nauve', 'navan', 'ninth']],
+];
+
+// Ordinals used to pick between two people ("पहली वाली", "दूसरी").
+export const choiceOrdinals: Array<[number, string[]]> = [
+  [0, ['पहली', 'पहला', 'पहले', 'pehli', 'pahli', 'pehla', 'first', 'ek', 'एक', '1']],
+  [1, ['दूसरी', 'दूसरा', 'दूसरे', 'doosri', 'dusri', 'doosra', 'second', 'do', 'दो', '2']],
+];
