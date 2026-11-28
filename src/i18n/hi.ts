@@ -204,3 +204,12 @@ export const choiceOrdinals: Array<[number, string[]]> = [
   [0, ['पहली', 'पहला', 'पहले', 'pehli', 'pahli', 'pehla', 'first', 'ek', 'एक', '1']],
   [1, ['दूसरी', 'दूसरा', 'दूसरे', 'doosri', 'dusri', 'doosra', 'second', 'do', 'दो', '2']],
 ];
+
+// Work items for the due list and briefing, keyed by Beneficiary.due.item_key.
+export const dueItems: Record<string, string> = {
+  td: 'टीटी का टीका',
+  anc: 'एएनसी जाँच',
+  hbnc: 'नवजात गृह भ्रमण',
+  mr: 'एमआर का टीका',
+  opv: 'ओपीवी का टीका',
+};
