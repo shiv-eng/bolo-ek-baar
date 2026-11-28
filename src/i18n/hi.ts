@@ -183,6 +183,20 @@ export const ui = {
   briefingTitle: 'आज का काम',
   readAloud: 'सुनाइए',
   back: 'वापस',
+  continueEntry: 'जारी रखें',
+  useVoice: 'आवाज़ से बोलें',
+  dueTodayTag: 'आज',
+  overdueTag: 'देर हो गई',
+  drafts: 'अधूरी एंट्री (ड्राफ्ट)',
+  localOnly: 'Entries are stored only on this phone. There is no sync to any server or government system.',
+  printedOn: 'छपाई',
+  dismiss: 'ठीक है',
+  typing: 'लिखकर भेजें',
+  waitingTyped: 'नीचे लिखकर भेजें',
+  thinking: '…',
+  briefingListenHint: 'बोलिए: "आगे", "पीछे", "दोबारा बोलिए" या "रुको"',
+  noVisitsForStats: '',
+  draftEmpty: '(खाली)',
 } as const;
 
 // Ordinal words that the parser recognises for pregnancy month (PRD 6.3).

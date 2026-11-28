@@ -54,14 +54,15 @@ export class Driver {
 
   async dispatch(input: EngineInput): Promise<void> {
     const myEpoch = ++this.epoch;
-    if (input.type === 'start') this.banner = null;
     const ctx = {
       today: this.opts.today(),
       now: (this.opts.now ?? Date.now)(),
       beneficiaries: this.opts.beneficiaries(),
       lastVisit: this.opts.store.lastSaved(),
     };
+    const wasIdle = this.state.phase === 'idle';
     const { state, actions } = turn(this.state, input, ctx);
+    if (wasIdle && state.phase === 'active') this.banner = null; // a new entry starts clean
     this.state = state;
     this.status = 'thinking';
     this.changed();
@@ -69,6 +70,18 @@ export class Driver {
       if (this.epoch !== myEpoch) return;
       await this.run(a, myEpoch);
     }
+  }
+
+  /** Page hidden or closing: save a draft without interrupting the dialogue. Never saves as confirmed. */
+  async pageHidden(): Promise<void> {
+    const { state, actions } = turn(this.state, { type: 'page_hidden' }, {
+      today: this.opts.today(),
+      now: (this.opts.now ?? Date.now)(),
+      beneficiaries: this.opts.beneficiaries(),
+      lastVisit: this.opts.store.lastSaved(),
+    });
+    this.state = state;
+    for (const a of actions) if (a.type === 'save') await this.opts.store.save(a.visit);
   }
 
   setInputMode(mode: 'voice' | 'type') {

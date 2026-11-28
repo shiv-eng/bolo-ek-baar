@@ -1,0 +1,117 @@
+import { ui, tpl, visitTypeLabel, vaccineSpoken, dangerLabel } from '../i18n/hi';
+import type { Visit } from '../data/schema';
+import { displayDate } from './today';
+
+interface Props {
+  visits: Visit[];
+  today: string;
+  onLoadDemo: () => void;
+  onDeleteLast: () => void;
+}
+
+/** Stats from real, measured `duration_ms` on this device. Shown only with 3 or more entries. */
+export function statsLine(visits: Visit[]): string | null {
+  const saved = visits.filter((v) => v.status === 'saved' && v.duration_ms > 0);
+  if (saved.length < 3) return null;
+  const avg = Math.round(saved.reduce((s, v) => s + v.duration_ms, 0) / saved.length / 1000);
+  const corrections = saved.reduce((s, v) => s + v.corrections, 0);
+  return `${tpl.statsLine(avg, saved.length)} · ${tpl.correctionsLine(corrections)}`;
+}
+
+function exportJson(visits: Visit[], today: string) {
+  const blob = new Blob([JSON.stringify(visits, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `bolo-ek-baar-register-${today}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Past visits as a paper-register page. Print / Save as PDF uses the browser's print dialog. */
+export function Register({ visits, today, onLoadDemo, onDeleteLast }: Props) {
+  const saved = visits.filter((v) => v.status === 'saved').sort((a, b) => a.visit_date.localeCompare(b.visit_date) || a.created_at.localeCompare(b.created_at));
+  const drafts = visits.filter((v) => v.status === 'draft');
+  const stats = statsLine(visits);
+
+  return (
+    <div className="register">
+      <div className="register-actions no-print">
+        <button className="primary" onClick={() => window.print()}>
+          {ui.print}
+        </button>
+        <button onClick={() => exportJson(visits, today)}>{ui.exportJson}</button>
+        <button onClick={onDeleteLast} disabled={!saved.length}>
+          {ui.deleteLast}
+        </button>
+        <button className="danger-outline" onClick={onLoadDemo}>
+          {ui.loadDemo}
+        </button>
+      </div>
+
+      <article className="paper">
+        <header className="paper-head">
+          <h1>{ui.registerTitle}</h1>
+          <div className="paper-meta">
+            <span>{ui.appNameEn}</span>
+            <span>
+              {ui.printedOn}: {displayDate(today)}
+            </span>
+          </div>
+        </header>
+
+        {saved.length === 0 ? (
+          <p className="muted">{ui.registerEmpty}</p>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>{ui.colDate}</th>
+                <th>{ui.colName}</th>
+                <th>{ui.colVillage}</th>
+                <th>{ui.colType}</th>
+                <th>{ui.colBp}</th>
+                <th>{ui.colWeight}</th>
+                <th>{ui.colVaccine}</th>
+                <th>{ui.colNextDue}</th>
+                <th>{ui.colDanger}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {saved.map((v, i) => (
+                <tr key={v.id} className={v.danger_signs.length ? 'flag' : ''}>
+                  <td>{i + 1}</td>
+                  <td>{displayDate(v.visit_date)}</td>
+                  <td>{v.beneficiary_name_hi}</td>
+                  <td>{v.village_hi}</td>
+                  <td>
+                    {visitTypeLabel[v.visit_type]}
+                    {v.pregnancy_month ? ` (${v.pregnancy_month})` : ''}
+                  </td>
+                  <td>{v.bp_systolic != null && v.bp_diastolic != null ? `${v.bp_systolic}/${v.bp_diastolic}` : ''}</td>
+                  <td>{v.weight_kg ?? ''}</td>
+                  <td>{v.vaccine_given ? vaccineSpoken[v.vaccine_given] ?? v.vaccine_given : ''}</td>
+                  <td>{displayDate(v.next_due_date)}</td>
+                  <td className="danger-cell">{v.danger_signs.length ? '⚠ ' + v.danger_signs.map((d) => dangerLabel[d]).join(', ') : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+
+        <footer className="paper-foot">
+          {stats && <p>{stats}</p>}
+          <p>{ui.localOnly}</p>
+          <p>{ui.footer}</p>
+        </footer>
+      </article>
+
+      {drafts.length > 0 && (
+        <p className="muted no-print">
+          {ui.drafts}: {drafts.length}
+        </p>
+      )}
+    </div>
+  );
+}
