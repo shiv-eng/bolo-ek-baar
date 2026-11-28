@@ -213,3 +213,39 @@ export const dueItems: Record<string, string> = {
   mr: 'एमआर का टीका',
   opv: 'ओपीवी का टीका',
 };
+
+/** "2026-12-15" -> "15 दिसंबर" */
+export function spokenDate(iso: string): string {
+  const [, m, d] = iso.split('-').map(Number);
+  return `${d} ${monthDisplay(m - 1)}`;
+}
+
+export interface ReadbackParts {
+  name?: string;
+  visitType?: 'pregnancy' | 'newborn' | 'child';
+  month?: number | null;
+  bp?: [number, number] | null;
+  weight?: number | null;
+  vaccine?: string | null;
+  nextDue?: string | null;
+}
+
+/**
+ * Read-back sentence (PRD 7.2):
+ * "{नाम}, {सातवां} महीना, बीपी {120} बाई {80}, वज़न {52} किलो, {टीटी} लगा, अगला टीका {15 दिसंबर}। सही है?"
+ * Clauses whose field is empty are left out.
+ */
+export function readback(p: ReadbackParts): string {
+  const parts: string[] = [];
+  if (p.name) parts.push(p.name);
+  if (p.visitType) parts.push(visitTypeLabel[p.visitType]);
+  if (p.month) parts.push(`${ordinals[p.month] ?? p.month} ${field.month}`);
+  if (p.bp) parts.push(`${field.bp} ${p.bp[0]} ${field.by} ${p.bp[1]}`);
+  if (p.weight != null) parts.push(`${field.weight} ${p.weight} ${field.kilo}`);
+  if (p.vaccine) parts.push(`${vaccineSpoken[p.vaccine] ?? p.vaccine} ${field.given}`);
+  if (p.nextDue) parts.push(`${field.next_due} ${spokenDate(p.nextDue)}`);
+  return `${parts.join(', ')}। ${say.is_correct}`;
+}
+
+/** Label used in "{बीपी} {280} बोला? सही है?" */
+export const doubtLabel = { bp: field.bp, weight: field.weight, pregnancy_month: field.month } as const;
