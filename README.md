@@ -1,6 +1,10 @@
-# Bolo Ek Baar
+# Bolo Ek Baar (बोलो एक बार)
 
-Voice-first visit register for ASHA workers. (Skeleton — completed in milestone M8.)
+A voice-first visit register for ASHA workers. After a home visit, an ASHA usually writes the same details twice: once in a paper register and again in a government app. The register uses formal language and the app expects typing. With Bolo Ek Baar she taps one button and says what happened, in Hindi or Hinglish. The app pulls out the fields, asks one short question for each thing that is missing, reads the whole entry back, and saves it only after she says yes. A fixed list of danger signs raises a red banner and a spoken alert. Saved entries appear as a paper-register-style page that can be printed or saved as a PDF.
+
+Theme: healthcare access. This is a Round 2 prototype with one core flow: **record one home visit by voice, confirm it, save it, see it in the register.**
+
+> All beneficiaries in this app are fictional demo data.
 
 ## Run it
 
@@ -9,8 +13,120 @@ npm install
 npm run dev
 ```
 
-No keys, accounts or `.env` file are needed.
+Open the printed `http://localhost:5173` address in **Chrome**, tap the microphone and allow microphone access.
+
+**No keys, accounts, `.env` file or paid service are needed.** To build and test exactly as CI would:
+
+```
+npm ci && npm run build && npm test
+```
+
+The build is a static site (`dist/`) and can go on any static host over HTTPS. Microphone access needs HTTPS or `localhost`.
+
+## Try it
+
+Tap **बोलकर लिखिए** and say one of these:
+
+1. `रेखा आठवां महीना बीपी 130 बाई 85 वज़न 61 किलो` → read-back, say `हाँ`, saved.
+2. `रानी नौवां महीना बीपी 150 बाई 100` → red danger banner and spoken alert before the read-back.
+3. `सुनीता सातवां महीना बीपी 120 बाई 80` → "सुनीता देवी रामपुर वाली या सुनीता कुमारी शिवपुर वाली?" Answer `रामपुर वाली`.
+
+At the read-back you can correct a field by voice: `नहीं, वज़न छप्पन किलो` reads back only the weight.
+
+**Type instead.** Tap "आवाज़ नहीं चल रही? यहाँ लिखें" and type the same sentences, in Devanagari or Roman Hinglish, for example `rekha aathvan mahina bp ek sau tees by pachasi wajan ikasath kilo`. Typed input runs through the same parser and dialogue, and it works offline.
+
+Other things to try: `पिछली एंट्री हटाओ` (delete the last entry, after a yes), `रुको` (stop and keep a draft), `रहने दो` (cancel), `दोबारा बोलिए` (repeat). Every voice command also has a button. **आज का काम** reads today's due list aloud; say `आगे`, `पीछे` or `दोबारा बोलिए` between lines. The **रजिस्टर** page has Print / Save as PDF, Export JSON and **Load demo data** (resets this device to the fictional seed with no visits).
+
+## What it depends on
+
+- **Chrome's built-in speech recognition** (`SpeechRecognition`, `hi-IN`). In Chrome the audio is sent to the browser vendor's speech service, so voice input **needs a network connection**, and accuracy can differ between devices, accents and noise levels. Browsers without it fall back to typing.
+- **A Hindi text-to-speech voice on the phone** for spoken replies (`speechSynthesis`). If none is installed, the app shows replies as text only and says so in a banner.
+- **HTTPS or localhost**, which browsers require for microphone access.
+
+Everything else runs on the device: parsing, the dialogue, validation, danger flags and storage (IndexedDB). There is no server.
+
+## How it works
+
+```
+mic tap
+  → speech recognition (browser)          src/speech/stt.ts
+  → text
+  → parser: normalise, numbers, fields,   src/nlp/
+            name matching, commands
+  → dialogue engine: ask for what is      src/engine/engine.ts   (pure function: turn(state, input) → actions)
+    missing or doubtful, one at a time
+  → danger check                          src/engine/validate.ts
+  → spoken read-back (browser TTS)        src/speech/tts.ts
+  → spoken "हाँ"
+  → saved to IndexedDB on this phone      src/data/db.ts
+  → register page / print / JSON export   src/ui/Register.tsx
+```
+
+The engine never touches browser APIs. A small driver (`src/engine/driver.ts`) runs its actions: speak, then listen. It is half-duplex: recognition stops before speaking, and listening starts 300 ms after speech ends, so the phone does not hear its own voice. All Hindi strings live in `src/i18n/hi.ts`.
+
+## Safety
+
+- **Nothing is saved as an entry without a spoken (or typed) yes** to the full read-back. Unconfirmed work is kept only as a draft, clearly marked, and never shown as a register row.
+- A doubtful value (out of the plausible range, or half a BP reading) is never stored silently. The app asks about that one value.
+- **Danger flags are a fixed list**: BP of 140 systolic or 90 diastolic or more, and the words for bleeding, swelling, fits, high fever, not feeding and unconsciousness. The alert only says to inform the ANM today.
+- **No medical advice.** The app does not diagnose or recommend treatment.
+
+## Limitations
+
+- Hindi and Hinglish only.
+- Recognition accuracy depends on Chrome's service, the accent, the microphone and background noise. Voice input does not work offline; typing does.
+- **No sync to any government system** or any server. Data stays in this browser on this phone. Clearing browser data deletes it.
+- The beneficiaries are a fixed, fictional seed. Adding new beneficiaries is out of scope.
+- The plausible ranges (systolic 70 to 220, diastolic 40 to 140, weight 2 to 120 kg, pregnancy month 1 to 9) are sanity checks for a prototype, **not clinical rules**.
+- The parser is rule-based. It understands the phrasings in the tests and close variants, not free conversation.
+- The spoken strings have not yet been reviewed by a native Hindi speaker (open item for the team).
+- No accuracy, time-saved or adoption numbers are claimed. The register footer shows the average time per entry measured on the device itself, once there are at least 3 entries.
 
 ## Decisions
 
-(Recorded as the build proceeds.)
+Choices made where the PRD left room, picking the simplest option that needs no keys:
+
+1. **Typed text runs the full dialogue.** When the mic is denied, unsupported or offline, the same engine runs and "listening" means waiting for the next typed message. Typing when no entry is open starts a new entry.
+2. **Pregnancy month is not copied from the seed.** The seed month is stale by the time of a visit, so it is only recorded when she says it (rule: never save a guess).
+3. **"बच्चा" about a newborn's household keeps the visit type as newborn.** Only an explicit word changes the type, and "child" is treated as compatible with a newborn record.
+4. **Out-of-range values she confirms with "हाँ" are kept as said.** The range check exists to catch mishearing; once she confirms, her word stands.
+5. **Danger words followed by a negation are not flagged** ("खून नहीं आया", "सूजन नहीं है"). "दूध नहीं पी रहा" is itself a sign and is flagged.
+6. **Inline corrections:** `<number> [unit] नहीं [नहीं] <number>` drops the first number. Across turns, the latest value for a field wins.
+7. **Names:** the last name-like word in an utterance is used ("रेखा नहीं रानी" picks Rani). Common words and field words are skipped so "महीना" is not heard as "मीना".
+8. **A command counts only as the whole utterance or its first words.** A leading "बस" followed by a long sentence is not a stop. "आगे" / "पीछे" are only commands in the briefing.
+9. **BP without "by":** "बीपी 120 80" is read as 120/80, since recognisers sometimes drop the word in between. "पर" is accepted as a separator only right after "बीपी".
+10. **Decimals and halves:** `2.8 किलो`, `ढाई किलो` (2.5), `डेढ़` (1.5) and `साढ़े तीन` (3.5) are understood, because newborn weights need them.
+11. **Noise:** an empty transcript, or a non-zero confidence below 0.5, counts as noise. Chrome reports 0 when it has no score, so 0 is treated as unknown, not low. Sound with no words counts as noise; no sound counts as silence.
+12. **Drafts** are saved on the noise and silence ladders, on "रुको", after a speech-service error, after too many unknown names, and when the page is hidden mid-entry. They are listed on the home screen with resume and delete, and are not printed. "रहने दो" deletes the draft of the current entry.
+13. **"Load demo data"** resets the beneficiaries to the seed (due dates relative to today) and deletes all visits on this device, after a confirmation dialog.
+14. **Due items:** an item counts as done once a saved visit for that person is dated on or after its due date. Overdue items are listed after today's.
+15. **Speaking values back:** "बीपी 280 बाई 80 बोला? सही है?" uses "बाई" between numbers instead of "/".
+16. **Visit IDs** are derived from the clock at save time (the engine receives the clock as an input so it stays a pure function).
+17. **Stats footer** shows the average time per saved entry and the total number of spoken corrections, computed from real `duration_ms` values on the device, and only when there are 3 or more saved entries.
+
+## Roadmap
+
+- On-device speech recognition, so voice works fully offline.
+- An Android app.
+- More Indian languages.
+- A real sync path, only with approval from the owners of those systems.
+- Review of all spoken strings by native speakers, and extra fixtures from real recorded utterances.
+
+## Tests
+
+```
+npm test
+```
+
+Vitest runs with a fixed clock (`today = 2026-11-28`):
+
+- `tests/fixtures.test.ts`: the 18 extraction fixtures from the PRD, plus name-matching checks.
+- `tests/engine.test.ts`: the 10 dialogue scenarios with a fake `SpeechPort` (happy path, missing field, correction, disambiguation, out of range, danger, noise ladder, silence, never-save-unconfirmed, delete last) and more.
+- `tests/nlp.test.ts`: normalisation, the number table, dates, danger words, yes/no.
+- `tests/briefing.test.ts`: due list, briefing lines, drafts on page hide and resume.
+
+Manual checks on a real Android phone in Chrome are listed in [docs/demo-script.md](docs/demo-script.md).
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
