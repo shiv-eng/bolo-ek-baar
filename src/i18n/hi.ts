@@ -1,0 +1,186 @@
+// All spoken and on-screen strings live here (PRD rule 0.6).
+// A native Hindi speaker should review every spoken string before the demo.
+
+export const say = {
+  open: 'बोलिए, किसके घर गई थीं और क्या हुआ?',
+  ask_name: 'किसके घर गई थीं?',
+  ask_measurement: 'बीपी या वज़न कितना था?',
+  ask_next_date: 'अगला टीका कब है?',
+  ask_bp_second: 'बीपी का दूसरा नंबर क्या था?',
+  ask_bp: 'बीपी कितना था?',
+  ask_weight: 'वज़न कितना था?',
+  ask_month: 'कौन सा महीना चल रहा है?',
+  ask_what_wrong: 'क्या ग़लत था?',
+  saved: 'सेव हो गया।',
+  name_none: 'इस नाम की कोई महिला नहीं मिली। नाम फिर बोलिए।',
+  noise_1: 'आवाज़ साफ़ नहीं आई, एक बार फिर बोलिए।',
+  noise_2: 'धीरे-धीरे, एक-एक बात बोलिए।',
+  nudge: 'मैं सुन रही हूँ।',
+  draft_saved: 'ठीक है, ड्राफ्ट सेव कर लिया।',
+  danger_bp: 'ध्यान दीजिए: बीपी ज़्यादा है। एएनएम को आज बताएं।',
+  danger_sign: 'ध्यान दीजिए: ख़तरे का निशान है। एएनएम को आज बताएं।',
+  delete_ask: 'पिछली एंट्री हटा दूँ?',
+  deleted: 'हटा दी गई।',
+  nothing_to_delete: 'कोई एंट्री नहीं है।',
+  cancelled: 'ठीक है।',
+  service_error: 'अभी दिक्कत है, थोड़ी देर बाद कोशिश करें।',
+  offline_type: 'नेटवर्क नहीं है। आवाज़ की जगह यहाँ लिखकर भेजें।',
+  mic_denied: 'माइक की अनुमति नहीं मिली। फ़ोन की सेटिंग में माइक चालू करें।',
+  briefing_none: 'आज कोई विज़िट बाकी नहीं है।',
+  yes_or_no: 'हाँ या नहीं बोलिए।',
+  is_correct: 'सही है?',
+} as const;
+
+export type SayKey = keyof typeof say;
+
+// Ordinals 1..9 as spoken in read-back ("सातवां महीना").
+export const ordinals: Record<number, string> = {
+  1: 'पहला',
+  2: 'दूसरा',
+  3: 'तीसरा',
+  4: 'चौथा',
+  5: 'पांचवां',
+  6: 'छठा',
+  7: 'सातवां',
+  8: 'आठवां',
+  9: 'नौवां',
+};
+
+// Month names. Index 0 = January. Each entry: [display, ...recognised spellings].
+export const months: string[][] = [
+  ['जनवरी', 'january', 'jan', 'janvari'],
+  ['फ़रवरी', 'फरवरी', 'february', 'feb', 'farvari', 'farwari'],
+  ['मार्च', 'march', 'mar'],
+  ['अप्रैल', 'april', 'apr', 'aprail'],
+  ['मई', 'may', 'mai'],
+  ['जून', 'june', 'jun'],
+  ['जुलाई', 'july', 'jul', 'julai'],
+  ['अगस्त', 'august', 'aug', 'agast'],
+  ['सितंबर', 'सितम्बर', 'september', 'sep', 'sept', 'sitambar'],
+  ['अक्टूबर', 'अक्तूबर', 'october', 'oct', 'aktubar'],
+  ['नवंबर', 'नवम्बर', 'november', 'nov', 'navambar'],
+  ['दिसंबर', 'दिसम्बर', 'december', 'dec', 'disambar'],
+];
+
+export const monthDisplay = (i: number) => months[i][0];
+
+// Field labels in read-back and on the entry card.
+export const field = {
+  month: 'महीना',
+  bp: 'बीपी',
+  by: 'बाई',
+  weight: 'वज़न',
+  kilo: 'किलो',
+  vaccine: 'टीका',
+  given: 'लगा',
+  next_due: 'अगला टीका',
+  name: 'नाम',
+  village: 'गाँव',
+  type: 'प्रकार',
+  date: 'तारीख',
+  danger: 'ख़तरा',
+} as const;
+
+export const visitTypeLabel: Record<'pregnancy' | 'newborn' | 'child', string> = {
+  pregnancy: 'गर्भवती',
+  newborn: 'नवजात',
+  child: 'बच्चा',
+};
+
+// How a vaccine key is spoken back.
+export const vaccineSpoken: Record<string, string> = {
+  Td: 'टीटी',
+  BCG: 'बीसीजी',
+  OPV: 'ओपीवी',
+  Penta: 'पेंटा',
+  MR: 'एमआर',
+  HepB: 'हेपेटाइटिस बी',
+};
+
+export const dangerLabel: Record<string, string> = {
+  high_bp: 'बीपी ज़्यादा',
+  bleeding: 'खून आना',
+  swelling: 'सूजन',
+  fits: 'दौरे / झटके',
+  high_fever: 'तेज़ बुखार',
+  not_feeding: 'दूध नहीं पी रहा',
+  unconscious: 'बेहोशी',
+};
+
+// Templates. Kept as functions so the engine never builds Hindi strings itself.
+export const tpl = {
+  confirmValue: (label: string, value: string) => `${label} ${value} बोला? सही है?`,
+  choiceOption: (name: string, village: string) => `${name} ${village} वाली`,
+  choice: (options: string[]) =>
+    options.length === 1 ? `${options[0]}? सही है?` : `${options.join(' या ')}?`,
+  briefingIntro: (n: number) => `आज ${n} घर`,
+  briefingItem: (name: string, village: string, work: string) => `${name}, ${village}, ${work}`,
+  briefingOverdue: (name: string, work: string) => `${name} का ${work} बाकी है`,
+  dueOn: (date: string) => `${date} को`,
+  statsLine: (seconds: number, n: number) =>
+    `Average time per entry on this device: ${seconds} s (${n} entries)`,
+  correctionsLine: (n: number) => `Corrections: ${n}`,
+};
+
+// On-screen UI strings.
+export const ui = {
+  appName: 'बोलो एक बार',
+  appNameEn: 'Bolo Ek Baar',
+  mic: 'बोलकर लिखिए',
+  micListening: 'सुन रही हूँ…',
+  micSpeaking: 'बोल रही हूँ…',
+  todayWork: 'आज का काम',
+  dueToday: 'आज की विज़िट',
+  overdue: 'बाकी',
+  noneDue: 'आज कोई विज़िट बाकी नहीं है।',
+  savedOnPhone: 'इस फ़ोन पर सेव',
+  online: 'ऑनलाइन',
+  offline: 'ऑफ़लाइन',
+  typeLink: 'आवाज़ नहीं चल रही? यहाँ लिखें',
+  typePlaceholder: 'जैसे: rekha aathvan mahina bp 130 by 85 wajan 61 kilo',
+  typeSend: 'भेजें',
+  typeClose: 'बंद करें',
+  footer: 'All beneficiaries are fictional demo data.',
+  stop: 'रुको',
+  repeat: 'दोबारा बोलिए',
+  cancel: 'रहने दो',
+  deleteLast: 'पिछली एंट्री हटाओ',
+  yes: 'हाँ',
+  no: 'नहीं',
+  next: 'आगे',
+  prev: 'पीछे',
+  heard: 'सुना',
+  said: 'बोला',
+  register: 'रजिस्टर',
+  home: 'होम',
+  print: 'Print / Save as PDF',
+  exportJson: 'Export JSON',
+  loadDemo: 'Load demo data',
+  loadDemoConfirm: 'Reset this phone to the demo beneficiaries and delete all visits?',
+  registerTitle: 'गृह भ्रमण रजिस्टर',
+  registerEmpty: 'अभी कोई एंट्री नहीं है।',
+  colDate: 'तारीख',
+  colName: 'नाम',
+  colVillage: 'गाँव',
+  colType: 'प्रकार',
+  colBp: 'बीपी',
+  colWeight: 'वज़न (किलो)',
+  colVaccine: 'टीका',
+  colNextDue: 'अगला टीका',
+  colDanger: 'ख़तरा',
+  colStatus: 'स्थिति',
+  draft: 'ड्राफ्ट',
+  savedStatus: 'सेव',
+  resumeDraft: 'ड्राफ्ट जारी रखें',
+  discardDraft: 'ड्राफ्ट हटाएँ',
+  noHindiVoice:
+    'इस फ़ोन में हिंदी आवाज़ नहीं है, इसलिए जवाब सिर्फ़ लिखकर दिखेंगे। (No Hindi text-to-speech voice found; replies are shown as text only.)',
+  sttUnsupported:
+    'इस ब्राउज़र में आवाज़ पहचान नहीं है। नीचे लिखकर भेजें। (Speech recognition is not available in this browser; use Chrome, or type below.)',
+  entryTitle: 'नई एंट्री',
+  missing: '—',
+  fictionalTag: 'काल्पनिक',
+  briefingTitle: 'आज का काम',
+  readAloud: 'सुनाइए',
+  back: 'वापस',
+} as const;
