@@ -409,3 +409,51 @@ export const uiEn = {
   captionsOn: 'English captions on',
   captionsOff: 'English captions off',
 } as const;
+
+// ---------------------------------------------------------------------------
+// Screen labels as [Hindi, English caption] pairs (navigation, status, buttons).
+// ---------------------------------------------------------------------------
+export const ux = {
+  tabEntry: ['नई एंट्री', 'New entry'],
+  tabToday: ['आज का काम', "Today's work"],
+  tabRegister: ['रजिस्टर', 'Register'],
+  savedShort: ['फ़ोन पर सेव', 'Saved on phone'],
+  offline: ['ऑफ़लाइन', 'Offline'],
+  micStart: ['बोलकर लिखिए', 'Tap and speak'],
+  micHint: ['बटन दबाइए और बताइए: किसके घर गईं और क्या हुआ', 'Tap the button and say whose house you visited and what happened'],
+  example: ['जैसे', 'For example'],
+  exampleText: ['रेखा आठवां महीना बीपी 130 बाई 85 वज़न 61 किलो', 'Rekha, 8th month, BP 130/85, weight 61 kg'],
+  typeInstead: ['लिखकर भेजें', 'Type instead'],
+  speakInstead: ['आवाज़ से बोलें', 'Speak instead'],
+  statusListening: ['सुन रही हूँ — अब बोलिए', 'Listening — speak now'],
+  statusSpeaking: ['बोल रही हूँ…', 'Speaking…'],
+  statusTyped: ['नीचे लिखकर जवाब दीजिए', 'Type your answer below'],
+  statusPaused: ['रुका हुआ — माइक दबाकर जारी रखें', 'Paused — tap the mic to continue'],
+  statusThinking: ['…', '…'],
+  question: ['सवाल', 'Question'],
+  heard: ['सुना', 'Heard'],
+  yes: ['हाँ, सही है', 'Yes, correct'],
+  no: ['नहीं', 'No'],
+  noFix: ['नहीं, बदलें', 'No, change it'],
+  someoneElse: ['कोई और', 'Someone else'],
+  repeat: ['दोबारा', 'Repeat'],
+  stopDraft: ['रुको', 'Stop, keep draft'],
+  cancelEntry: ['रहने दो', 'Cancel entry'],
+  micPause: ['रोकें', 'Pause'],
+  micResume: ['बोलिए', 'Speak'],
+  savedTitle: ['सेव हो गया', 'Saved'],
+  viewRegister: ['रजिस्टर देखें', 'View register'],
+  nextEntry: ['अगली एंट्री', 'Next entry'],
+  drafts: ['अधूरी एंट्री', 'Unfinished entries'],
+  resume: ['जारी रखें', 'Continue'],
+  remove: ['हटाएँ', 'Delete'],
+  unfinishedHere: ['एक एंट्री अधूरी है', 'An entry is in progress'],
+  demoTools: ['डेमो', 'Demo tools'],
+  english: ['English', 'English captions'],
+} as const satisfies Record<string, readonly [string, string]>;
+
+export type UxKey = keyof typeof ux;
+export const dueSummary = (n: number): [string, string] => [
+  n ? `आज ${n} घर बाकी` : 'आज कोई विज़िट बाकी नहीं',
+  n ? `${n} ${n === 1 ? 'visit' : 'visits'} due today` : 'No visits due today',
+];

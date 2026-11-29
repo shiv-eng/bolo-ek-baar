@@ -1,9 +1,24 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ui } from '../i18n/hi';
 
 /** Typed fallback. The same parser and dialogue run on typed text, and it works offline. */
-export function TypeInstead({ onSend, onClose, waiting }: { onSend: (t: string) => void; onClose?: () => void; waiting: boolean }) {
+export function TypeInstead({
+  onSend,
+  onClose,
+  waiting,
+  autoFocus = false,
+}: {
+  onSend: (t: string) => void;
+  onClose?: () => void;
+  waiting: boolean;
+  autoFocus?: boolean;
+}) {
   const [text, setText] = useState('');
+  const ref = useRef<HTMLTextAreaElement>(null);
+  // Focus without scrolling the page, so the screen does not jump.
+  useEffect(() => {
+    if (autoFocus || waiting) ref.current?.focus({ preventScroll: true });
+  }, [autoFocus, waiting]);
   const send = () => {
     const t = text.trim();
     if (!t) return;
@@ -18,8 +33,8 @@ export function TypeInstead({ onSend, onClose, waiting }: { onSend: (t: string) 
         send();
       }}
     >
-      {waiting && <div className="type-hint">{ui.waitingTyped}</div>}
       <textarea
+        ref={ref}
         value={text}
         rows={2}
         lang="hi"
@@ -31,11 +46,10 @@ export function TypeInstead({ onSend, onClose, waiting }: { onSend: (t: string) 
             send();
           }
         }}
-        autoFocus
       />
       <div className="type-actions">
         <button type="submit" className="primary">
-          {ui.typeSend}
+          {ui.typeSend} ➤
         </button>
         {onClose && (
           <button type="button" onClick={onClose}>

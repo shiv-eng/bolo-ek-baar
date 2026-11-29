@@ -34,19 +34,7 @@ function Field({ label, labelEn, value, valueEn, status }: { label: string; labe
 type BpDoubt = Extract<EngineState['doubts'][number], { field: 'bp' }>;
 
 /** Mirrors the draft as she speaks: filled fields green, missing grey, doubtful amber. */
-export function EntryCard({
-  state,
-  bens,
-  lastSaid,
-  lastSaidEn,
-  heard,
-}: {
-  state: EngineState;
-  bens: Beneficiary[];
-  lastSaid: string;
-  lastSaidEn: string;
-  heard: string;
-}) {
+export function EntryCard({ state, bens }: { state: EngineState; bens: Beneficiary[] }) {
   const d = state.draft;
   const doubt = (f: string) => state.doubts.find((x) => x.field === f);
   const ben = (id: string) => bens.find((b) => b.id === id);
@@ -82,26 +70,10 @@ export function EntryCard({
     <section className="entry-card" aria-live="polite">
       <h2>
         {ui.entryTitle} <En>{uiEn.entryTitle}</En>
+        <span className="legend" aria-hidden>
+          <i className="lg filled" /> <i className="lg doubt" /> <i className="lg missing" />
+        </span>
       </h2>
-      <div className="dialogue">
-        {lastSaid && (
-          <p className="said">
-            <span className="who">
-              {ui.said} <En>({uiEn.said})</En>:
-            </span>{' '}
-            {lastSaid}
-            <En block>{lastSaidEn}</En>
-          </p>
-        )}
-        {(heard || state.lastHeard) && (
-          <p className="heard">
-            <span className="who">
-              {ui.heard} <En>({uiEn.heard})</En>:
-            </span>{' '}
-            {heard || state.lastHeard}
-          </p>
-        )}
-      </div>
       <div className="fields">
         <Field label={field.name} labelEn={fieldEn.name} value={nameValue} valueEn={nameEn} status={nameStatus} />
         <Field

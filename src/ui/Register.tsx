@@ -1,7 +1,7 @@
-import { ui, uiEn, fieldEn, tpl, visitTypeLabel, vaccineSpoken, dangerLabel } from '../i18n/hi';
+import { ui, uiEn, ux, fieldEn, tpl, visitTypeLabel, vaccineSpoken, dangerLabel } from '../i18n/hi';
 import type { Visit } from '../data/schema';
 import { displayDate } from './today';
-import { En } from './captions';
+import { Bi, En } from './captions';
 
 interface Props {
   visits: Visit[];
@@ -44,9 +44,6 @@ export function Register({ visits, today, onLoadDemo, onDeleteLast }: Props) {
         <button onClick={() => exportJson(visits, today)}>{ui.exportJson}</button>
         <button onClick={onDeleteLast} disabled={!saved.length}>
           {ui.deleteLast} <En>{uiEn.deleteLast}</En>
-        </button>
-        <button className="danger-outline" onClick={onLoadDemo}>
-          {ui.loadDemo}
         </button>
       </div>
 
@@ -127,6 +124,16 @@ export function Register({ visits, today, onLoadDemo, onDeleteLast }: Props) {
           <p>{ui.footer}</p>
         </footer>
       </article>
+
+      <details className="demo-tools no-print">
+        <summary>
+          <Bi pair={ux.demoTools} />
+        </summary>
+        <p className="muted">{ui.loadDemoConfirm}</p>
+        <button className="danger-outline" onClick={onLoadDemo}>
+          {ui.loadDemo}
+        </button>
+      </details>
 
       {drafts.length > 0 && (
         <p className="muted no-print">

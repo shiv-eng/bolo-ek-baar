@@ -25,7 +25,7 @@ export interface DriverOptions {
   onAction?: (a: Action) => void;
 }
 
-export type DriverStatus = 'idle' | 'speaking' | 'listening' | 'waiting_typed' | 'thinking';
+export type DriverStatus = 'idle' | 'speaking' | 'listening' | 'waiting_typed' | 'thinking' | 'paused';
 
 const sleep = (ms: number) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 
@@ -51,6 +51,19 @@ export class Driver {
   interrupt() {
     this.epoch++;
     this.opts.port.cancel();
+    // Nothing is speaking or listening any more; an open entry is now paused.
+    this.status = this.state.phase === 'active' ? 'paused' : 'idle';
+    this.changed();
+  }
+
+  /** Stop speaking/listening but keep the entry open, so it can continue later. */
+  pause() {
+    this.interrupt();
+  }
+
+  /** Continue a paused entry: say the last question again and listen. */
+  async resume() {
+    await this.command('repeat');
   }
 
   async dispatch(input: EngineInput): Promise<void> {

@@ -12,13 +12,15 @@ Theme: healthcare access. This is a Round 2 prototype with one core flow: **reco
 
 <p align="center"><img src="docs/demo.gif" alt="Typing one visit: the entry card fills, the read-back appears, the entry is saved; a high-BP case shows the red banner; the two Sunitas are told apart; the register page." width="300"></p>
 
-| Read-back before saving | Danger banner | Two people, same name |
+| Listening | Read-back, tap or say yes | Saved |
 | --- | --- | --- |
-| <img src="docs/screenshots/02-readback.png" width="240" alt="Entry card with Rekha Singh's fields filled in green and the read-back sentence"> | <img src="docs/screenshots/03-danger.png" width="240" alt="Red banner: BP is high, tell the ANM today"> | <img src="docs/screenshots/04-choice.png" width="240" alt="The app asks: Sunita Devi from Rampur or Sunita Kumari from Shivpur?"> |
+| <img src="docs/screenshots/00-listening.png" width="240" alt="Status says Listening, speak now, under the opening question, with a large pause button"> | <img src="docs/screenshots/02-readback.png" width="240" alt="The read-back sentence with large Yes and No buttons"> | <img src="docs/screenshots/03-saved.png" width="240" alt="Green Saved card with the entry summary and a View register button"> |
 
-| Register page (Print / Save as PDF) | Today's work |
-| --- | --- |
-| <img src="docs/screenshots/06-register.png" width="480" alt="Paper-style home visit register with a flagged high-BP row"> | <img src="docs/screenshots/07-briefing.png" width="240" alt="Today's work list read aloud, with Previous, Repeat and Next buttons"> |
+| Danger banner | Two people, same name | Today's work |
+| --- | --- | --- |
+| <img src="docs/screenshots/04-danger.png" width="240" alt="Red banner: BP is high, tell the ANM today"> | <img src="docs/screenshots/05-choice.png" width="240" alt="The app asks which Sunita, with one button for each"> | <img src="docs/screenshots/07-briefing.png" width="240" alt="Today's work list read aloud, with Previous, Repeat and Next buttons"> |
+
+<p align="center"><img src="docs/screenshots/06-register.png" width="640" alt="Paper-style home visit register with a flagged high-BP row"></p>
 
 The screenshots and GIF were made by typing the example sentences into the app in headless Chrome, with English captions switched on. They show the real app and its real output; no measurement numbers are shown in them.
 
@@ -43,11 +45,13 @@ The build is a static site (`dist/`) and can go on any static host over HTTPS. M
 
 ## Try it
 
-Tap **बोलकर लिखिए** and say one of these:
+The app has three tabs at the bottom: **नई एंट्री** (new entry), **आज का काम** (today's work) and **रजिस्टर** (register). Tap the big mic on the entry tab and say one of these:
 
 1. `रेखा आठवां महीना बीपी 130 बाई 85 वज़न 61 किलो` → read-back, say `हाँ`, saved.
 2. `रानी नौवां महीना बीपी 150 बाई 100` → red danger banner and spoken alert before the read-back.
 3. `सुनीता सातवां महीना बीपी 120 बाई 80` → "सुनीता देवी रामपुर वाली या सुनीता कुमारी शिवपुर वाली?" Answer `रामपुर वाली`.
+
+While an entry is open, the screen shows one thing at a time: a status line (listening / speaking / type your answer / paused), the current question in large text, and, when the app is waiting for a yes or a choice, big buttons to tap (**हाँ, सही है** / **नहीं, बदलें**, or one button per person). Speaking and tapping do the same thing. The mic button pauses and continues; **रुको** stops and keeps a draft; **रहने दो** cancels.
 
 At the read-back you can correct a field by voice: `नहीं, वज़न छप्पन किलो` reads back only the weight.
 
@@ -123,8 +127,10 @@ Choices made where the PRD left room, picking the simplest option that needs no 
 15. **Speaking values back:** "बीपी 280 बाई 80 बोला? सही है?" uses "बाई" between numbers instead of "/".
 16. **Visit IDs** are derived from the clock at save time (the engine receives the clock as an input so it stays a pure function).
 17. **English captions are on by default.** Most reviewers of this prototype will not read Hindi. An ASHA can turn them off with the **EN** switch, and the choice is remembered on the device. Captions are hidden when printing so the register page stays in Hindi.
-18. **During an entry the mic button shrinks to 96 px** (the PRD minimum) so the entry card and the read-back stay on screen.
-19. **Stats footer** shows the average time per saved entry and the total number of spoken corrections, computed from real `duration_ms` values on the device, and only when there are 3 or more saved entries.
+18. **During an entry the mic button shrinks to 96 px** (the PRD minimum) so the question and the entry card stay on screen.
+19. **Tap answers.** Questions that need a yes/no or a choice between people also show large buttons. A tap sends the same words through the same engine as speech ("हाँ", "नहीं", or the person's name and village), so the confirmation rule is unchanged: nothing is saved without a yes to the full read-back.
+20. **Bottom tabs, pause instead of stop.** Navigation is a fixed bottom tab bar. Leaving the entry tab mid-entry pauses the conversation and keeps a draft; a dot on the entry tab shows that an entry is still open. The mic button during an entry pauses and continues; it never ends the entry.
+21. **Stats footer** shows the average time per saved entry and the total number of spoken corrections, computed from real `duration_ms` values on the device, and only when there are 3 or more saved entries.
 
 ## Roadmap
 

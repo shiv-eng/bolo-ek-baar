@@ -45,3 +45,12 @@ export function En({ children, block = false }: { children?: ReactNode; block?: 
     </span>
   );
 }
+
+/** Hindi label with its English caption from a [hi, en] pair. */
+export function Bi({ pair, block = false }: { pair: readonly [string, string]; block?: boolean }) {
+  return (
+    <>
+      <span lang="hi">{pair[0]}</span> <En block={block}>{pair[1]}</En>
+    </>
+  );
+}

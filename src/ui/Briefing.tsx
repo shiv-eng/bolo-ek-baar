@@ -13,14 +13,13 @@ interface Props {
   bens: Beneficiary[];
   visits: Visit[];
   today: string;
-  onBack: () => void;
   beforeSpeak: () => Promise<void>;
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** "आज का काम": reads the due list aloud one line at a time. "आगे", "पीछे", "दोबारा बोलिए", "रुको" work by voice and by button. */
-export function Briefing({ port, bens, visits, today, onBack, beforeSpeak }: Props) {
+export function Briefing({ port, bens, visits, today, beforeSpeak }: Props) {
   const items = dueList(bens, visits, today);
   const lines = briefingLines(items);
   const linesEn = briefingLinesEn(items);
@@ -73,9 +72,6 @@ export function Briefing({ port, bens, visits, today, onBack, beforeSpeak }: Pro
         <h2>
           {ui.briefingTitle} <En>{uiEn.briefingTitle}</En>
         </h2>
-        <button onClick={onBack}>
-          ← {ui.back} <En>{uiEn.back}</En>
-        </button>
       </div>
 
       <ol className="briefing-lines">
