@@ -2,7 +2,12 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// GitHub Pages serves the app under /<repo>/; everywhere else it lives at the root.
+// The deploy workflow sets BASE_PATH=/bolo-ek-baar/.
+const base = process.env.BASE_PATH || '/';
+
 export default defineConfig({
+  base,
   plugins: [
     react(),
     VitePWA({
@@ -13,8 +18,8 @@ export default defineConfig({
         short_name: 'Bolo Ek Baar',
         description: 'Voice-first visit register for ASHA workers (Hindi / Hinglish). Demo data is fictional.',
         lang: 'hi',
-        start_url: '/',
-        scope: '/',
+        start_url: './',
+        scope: './',
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#f6f4ef',
