@@ -1,4 +1,4 @@
-import { ui, visitTypeLabel } from '../i18n/hi';
+import { ui, uiEn, visitTypeLabel, visitTypeEn, dueItemsEn } from '../i18n/hi';
 import type { Driver } from '../engine/driver';
 import type { IdbVisitStore } from '../data/db';
 import type { Beneficiary } from '../data/schema';
@@ -7,6 +7,7 @@ import { EntryCard } from './EntryCard';
 import { TypeInstead } from './TypeInstead';
 import { Banner } from './Banner';
 import { displayDate } from './today';
+import { En } from './captions';
 
 interface Props {
   driver: Driver;
@@ -28,12 +29,18 @@ export function Home({ driver, store, bens, today, heard, typeOpen, setTypeOpen,
   const due = dueList(bens, store.visits, today);
   const drafts = store.visits.filter((v) => v.status === 'draft' && v.id !== st.draftId);
 
-  const micLabel =
-    driver.status === 'listening' ? ui.micListening : driver.status === 'speaking' ? ui.micSpeaking : active ? ui.continueEntry : ui.mic;
+  const [micLabel, micLabelEn] =
+    driver.status === 'listening'
+      ? [ui.micListening, uiEn.micListening]
+      : driver.status === 'speaking'
+        ? [ui.micSpeaking, uiEn.micSpeaking]
+        : active
+          ? [ui.continueEntry, uiEn.continueEntry]
+          : [ui.mic, uiEn.mic];
 
   return (
-    <div className="home">
-      {driver.banner && <Banner level={driver.banner.level} text={driver.banner.text} />}
+    <div className={`home ${active ? 'active' : ''}`}>
+      {driver.banner && <Banner level={driver.banner.level} text={driver.banner.text} en={driver.banner.en} />}
 
       <div className="mic-wrap">
         <button
@@ -51,17 +58,22 @@ export function Home({ driver, store, bens, today, heard, typeOpen, setTypeOpen,
           </svg>
         </button>
         <div className="mic-label">{micLabel}</div>
+        <En block>{micLabelEn}</En>
       </div>
 
       {active && (
         <>
-          <EntryCard state={st} bens={bens} lastSaid={driver.lastSaid} heard={heard} />
+          <EntryCard state={st} bens={bens} lastSaid={driver.lastSaid} lastSaidEn={driver.lastSaidEn} heard={heard} />
           <div className="controls">
             <button className="stop" onClick={() => driver.command('stop')}>
-              ■ {ui.stop}
+              ■ {ui.stop} <En>{uiEn.stop}</En>
             </button>
-            <button onClick={() => driver.command('repeat')}>↻ {ui.repeat}</button>
-            <button onClick={() => driver.command('cancel')}>✕ {ui.cancel}</button>
+            <button onClick={() => driver.command('repeat')}>
+              ↻ {ui.repeat} <En>{uiEn.repeat}</En>
+            </button>
+            <button onClick={() => driver.command('cancel')}>
+              ✕ {ui.cancel} <En>{uiEn.cancel}</En>
+            </button>
           </div>
         </>
       )}
@@ -69,6 +81,7 @@ export function Home({ driver, store, bens, today, heard, typeOpen, setTypeOpen,
       {!active && driver.lastSaid && (
         <p className="last-said">
           <span className="who">{ui.said}:</span> {driver.lastSaid}
+          <En block>{driver.lastSaidEn}</En>
         </p>
       )}
 
@@ -80,18 +93,26 @@ export function Home({ driver, store, bens, today, heard, typeOpen, setTypeOpen,
         />
       ) : (
         <button className="link" onClick={() => setTypeOpen(true)}>
-          {ui.typeLink}
+          {ui.typeLink} <En>{uiEn.typeLink}</En>
         </button>
       )}
       {driver.inputMode === 'type' && (
-        <button className="link" onClick={() => { driver.setInputMode('voice'); setTypeOpen(false); }}>
-          🎤 {ui.useVoice}
+        <button
+          className="link"
+          onClick={() => {
+            driver.setInputMode('voice');
+            setTypeOpen(false);
+          }}
+        >
+          🎤 {ui.useVoice} <En>{uiEn.useVoice}</En>
         </button>
       )}
 
       {!active && drafts.length > 0 && (
         <section className="card drafts">
-          <h2>{ui.drafts}</h2>
+          <h2>
+            {ui.drafts} <En>{uiEn.drafts}</En>
+          </h2>
           <ul>
             {drafts.map((v) => (
               <li key={v.id}>
@@ -110,13 +131,17 @@ export function Home({ driver, store, bens, today, heard, typeOpen, setTypeOpen,
 
       <section className="card due">
         <div className="card-head">
-          <h2>{ui.dueToday}</h2>
+          <h2>
+            {ui.dueToday} <En>{uiEn.dueToday}</En>
+          </h2>
           <button className="primary" onClick={openBriefing}>
-            {ui.todayWork}
+            {ui.todayWork} <En>{uiEn.todayWork}</En>
           </button>
         </div>
         {due.length === 0 ? (
-          <p className="muted">{ui.noneDue}</p>
+          <p className="muted">
+            {ui.noneDue} <En>{uiEn.noneDue}</En>
+          </p>
         ) : (
           <ul>
             {due.map((i) => (
@@ -124,9 +149,18 @@ export function Home({ driver, store, bens, today, heard, typeOpen, setTypeOpen,
                 <span className="due-name">{i.beneficiary.name_hi}</span>
                 <span className="muted">
                   {i.beneficiary.village_hi} · {visitTypeLabel[i.beneficiary.visit_type]}
+                  <En>
+                    {' '}
+                    ({i.beneficiary.name_en}, {i.beneficiary.village_en} · {visitTypeEn[i.beneficiary.visit_type]})
+                  </En>
                 </span>
-                <span className="due-work">{i.work}</span>
-                <span className={`tag ${i.overdue ? 'overdue' : 'today'}`}>{i.overdue ? `${ui.overdueTag} (${displayDate(i.due_date)})` : ui.dueTodayTag}</span>
+                <span className="due-work">
+                  {i.work} <En>{dueItemsEn[i.beneficiary.due?.item_key ?? '']}</En>
+                </span>
+                <span className={`tag ${i.overdue ? 'overdue' : 'today'}`}>
+                  {i.overdue ? `${ui.overdueTag} (${displayDate(i.due_date)})` : ui.dueTodayTag}
+                  <En> {i.overdue ? uiEn.overdueTag : uiEn.dueTodayTag}</En>
+                </span>
               </li>
             ))}
           </ul>
@@ -136,7 +170,7 @@ export function Home({ driver, store, bens, today, heard, typeOpen, setTypeOpen,
       {!active && (
         <div className="controls secondary">
           <button onClick={() => driver.command('delete_last')} disabled={!store.lastSaved()}>
-            {ui.deleteLast}
+            {ui.deleteLast} <En>{uiEn.deleteLast}</En>
           </button>
         </div>
       )}

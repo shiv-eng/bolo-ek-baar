@@ -1,10 +1,26 @@
 # Bolo Ek Baar (बोलो एक बार)
 
+[![CI](https://github.com/shiv-eng/bolo-ek-baar/actions/workflows/ci.yml/badge.svg)](https://github.com/shiv-eng/bolo-ek-baar/actions/workflows/ci.yml)
+
+**Live app: https://shiv-eng.github.io/bolo-ek-baar/** (open in Chrome on Android or desktop; allow the microphone)
+
 A voice-first visit register for ASHA workers. After a home visit, an ASHA usually writes the same details twice: once in a paper register and again in a government app. The register uses formal language and the app expects typing. With Bolo Ek Baar she taps one button and says what happened, in Hindi or Hinglish. The app pulls out the fields, asks one short question for each thing that is missing, reads the whole entry back, and saves it only after she says yes. A fixed list of danger signs raises a red banner and a spoken alert. Saved entries appear as a paper-register-style page that can be printed or saved as a PDF.
 
 Theme: healthcare access. This is a Round 2 prototype with one core flow: **record one home visit by voice, confirm it, save it, see it in the register.**
 
 > All beneficiaries in this app are fictional demo data.
+
+<p align="center"><img src="docs/demo.gif" alt="Typing one visit: the entry card fills, the read-back appears, the entry is saved; a high-BP case shows the red banner; the two Sunitas are told apart; the register page." width="300"></p>
+
+| Read-back before saving | Danger banner | Two people, same name |
+| --- | --- | --- |
+| <img src="docs/screenshots/02-readback.png" width="240" alt="Entry card with Rekha Singh's fields filled in green and the read-back sentence"> | <img src="docs/screenshots/03-danger.png" width="240" alt="Red banner: BP is high, tell the ANM today"> | <img src="docs/screenshots/04-choice.png" width="240" alt="The app asks: Sunita Devi from Rampur or Sunita Kumari from Shivpur?"> |
+
+| Register page (Print / Save as PDF) | Today's work |
+| --- | --- |
+| <img src="docs/screenshots/06-register.png" width="480" alt="Paper-style home visit register with a flagged high-BP row"> | <img src="docs/screenshots/07-briefing.png" width="240" alt="Today's work list read aloud, with Previous, Repeat and Next buttons"> |
+
+The screenshots and GIF were made by typing the example sentences into the app in headless Chrome, with English captions switched on. They show the real app and its real output; no measurement numbers are shown in them.
 
 ## Run it
 
@@ -23,6 +39,8 @@ npm ci && npm run build && npm test
 
 The build is a static site (`dist/`) and can go on any static host over HTTPS. Microphone access needs HTTPS or `localhost`.
 
+**Deployment.** Every push to `main` runs [the CI workflow](.github/workflows/ci.yml): it checks there is no `.env` file, runs `npm ci`, `npm run build` and `npm test` on a clean Ubuntu runner, and only then publishes the build to GitHub Pages. To build for a sub-path yourself, set `BASE_PATH`, for example `BASE_PATH=/bolo-ek-baar/ npm run build`.
+
 ## Try it
 
 Tap **बोलकर लिखिए** and say one of these:
@@ -34,6 +52,8 @@ Tap **बोलकर लिखिए** and say one of these:
 At the read-back you can correct a field by voice: `नहीं, वज़न छप्पन किलो` reads back only the weight.
 
 **Type instead.** Tap "आवाज़ नहीं चल रही? यहाँ लिखें" and type the same sentences, in Devanagari or Roman Hinglish, for example `rekha aathvan mahina bp ek sau tees by pachasi wajan ikasath kilo`. Typed input runs through the same parser and dialogue, and it works offline.
+
+**English captions.** The **EN** switch in the top bar shows a small English line under every Hindi message, label and spoken reply, so reviewers who do not read Hindi can follow along. The captions are never spoken and are not printed on the register page.
 
 Other things to try: `पिछली एंट्री हटाओ` (delete the last entry, after a yes), `रुको` (stop and keep a draft), `रहने दो` (cancel), `दोबारा बोलिए` (repeat). Every voice command also has a button. **आज का काम** reads today's due list aloud; say `आगे`, `पीछे` or `दोबारा बोलिए` between lines. The **रजिस्टर** page has Print / Save as PDF, Export JSON and **Load demo data** (resets this device to the fictional seed with no visits).
 
@@ -102,7 +122,9 @@ Choices made where the PRD left room, picking the simplest option that needs no 
 14. **Due items:** an item counts as done once a saved visit for that person is dated on or after its due date. Overdue items are listed after today's.
 15. **Speaking values back:** "बीपी 280 बाई 80 बोला? सही है?" uses "बाई" between numbers instead of "/".
 16. **Visit IDs** are derived from the clock at save time (the engine receives the clock as an input so it stays a pure function).
-17. **Stats footer** shows the average time per saved entry and the total number of spoken corrections, computed from real `duration_ms` values on the device, and only when there are 3 or more saved entries.
+17. **English captions are on by default.** Most reviewers of this prototype will not read Hindi. An ASHA can turn them off with the **EN** switch, and the choice is remembered on the device. Captions are hidden when printing so the register page stays in Hindi.
+18. **During an entry the mic button shrinks to 96 px** (the PRD minimum) so the entry card and the read-back stay on screen.
+19. **Stats footer** shows the average time per saved entry and the total number of spoken corrections, computed from real `duration_ms` values on the device, and only when there are 3 or more saved entries.
 
 ## Roadmap
 

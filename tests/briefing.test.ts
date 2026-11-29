@@ -60,7 +60,7 @@ describe('page hidden mid-entry', () => {
     const draft = hidden.actions.find((a) => a.type === 'save');
     if (!draft || draft.type !== 'save') throw new Error('no draft');
     const r = turn(initialState(), { type: 'resume', draft: draft.visit }, ctx);
-    expect(r.actions).toContainEqual({ type: 'say', text: say.ask_measurement });
+    expect(r.actions).toContainEqual(expect.objectContaining({ type: 'say', text: say.ask_measurement, en: 'What was the BP or weight?' }));
     const yes1 = turn(r.state, { type: 'transcript', text: 'वज़न 52 किलो', confidence: 0.9 }, ctx);
     const yes2 = turn(yes1.state, { type: 'transcript', text: 'हाँ', confidence: 0.9 }, ctx);
     const saved = yes2.actions.find((a) => a.type === 'save');

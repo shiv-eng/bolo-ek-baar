@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { ui } from '../i18n/hi';
+import { ui, uiEn } from '../i18n/hi';
 import { Driver } from '../engine/driver';
 import { BrowserSpeechPort } from '../speech/browserPort';
 import { sttSupported } from '../speech/stt';
@@ -10,6 +10,7 @@ import { Home } from './Home';
 import { Register } from './Register';
 import { Briefing } from './Briefing';
 import { Banner } from './Banner';
+import { En, setCaptions, useCaptions } from './captions';
 
 type Screen = 'home' | 'register' | 'briefing';
 
@@ -24,6 +25,7 @@ export function App() {
   const [notice, setNotice] = useState<string | null>(null);
   const [voiceChecked, setVoiceChecked] = useState(false);
   const today = todayLocal();
+  const captions = useCaptions();
 
   const benRef = useRef<Beneficiary[]>([]);
   benRef.current = bens;
@@ -148,9 +150,17 @@ export function App() {
         </button>
         <nav>
           <button className={screen === 'register' ? 'active' : ''} onClick={() => goto('register')}>
-            {ui.register}
+            {ui.register} <En>{uiEn.register}</En>
           </button>
         </nav>
+        <button
+          className={`captions-toggle ${captions ? 'on' : ''}`}
+          aria-pressed={captions}
+          title={captions ? uiEn.captionsOn : uiEn.captionsOff}
+          onClick={() => setCaptions(!captions)}
+        >
+          EN
+        </button>
         <div className="badges">
           <span className="badge saved" title={ui.localOnly}>
             ● {ui.savedOnPhone}

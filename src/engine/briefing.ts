@@ -1,6 +1,6 @@
 // Morning briefing ("आज का काम"): who is due today and what is overdue. Pure.
 import type { Beneficiary, Visit } from '../data/schema';
-import { tpl, say, dueItems } from '../i18n/hi';
+import { tpl, say, dueItems, sayEn, tplEn, dueItemsEn } from '../i18n/hi';
 
 export interface DueItem {
   beneficiary: Beneficiary;
@@ -33,5 +33,20 @@ export function briefingLines(items: DueItem[]): string[] {
     for (const i of today) lines.push(`${tpl.briefingItem(i.beneficiary.name_hi, i.beneficiary.village_hi, i.work)}।`);
   }
   for (const i of overdue) lines.push(`${tpl.briefingOverdue(i.beneficiary.name_hi, i.work)}।`);
+  return lines;
+}
+
+/** English captions, line for line with briefingLines(). */
+export function briefingLinesEn(items: DueItem[]): string[] {
+  if (!items.length) return [sayEn.briefing_none];
+  const today = items.filter((i) => !i.overdue);
+  const overdue = items.filter((i) => i.overdue);
+  const work = (i: DueItem) => dueItemsEn[i.beneficiary.due?.item_key ?? ''] ?? i.work;
+  const lines: string[] = [];
+  if (today.length) {
+    lines.push(tplEn.briefingIntro(today.length));
+    for (const i of today) lines.push(tplEn.briefingItem(i.beneficiary.name_en, i.beneficiary.village_en, work(i)));
+  }
+  for (const i of overdue) lines.push(tplEn.briefingOverdue(i.beneficiary.name_en, work(i)));
   return lines;
 }

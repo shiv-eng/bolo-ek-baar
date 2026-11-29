@@ -263,3 +263,149 @@ export function readback(p: ReadbackParts): string {
 
 /** Label used in "{बीपी} {280} बोला? सही है?" */
 export const doubtLabel = { bp: field.bp, weight: field.weight, pregnancy_month: field.month } as const;
+
+// ---------------------------------------------------------------------------
+// English captions (shown under the Hindi when the "EN" switch is on).
+// They help reviewers who do not read Hindi; they are never spoken.
+// ---------------------------------------------------------------------------
+
+export const sayEn: Record<SayKey, string> = {
+  open: 'Speak: whose house did you visit, and what happened?',
+  ask_name: 'Whose house did you visit?',
+  ask_measurement: 'What was the BP or weight?',
+  ask_next_date: 'When is the next vaccine?',
+  ask_bp_second: 'What was the second BP number?',
+  ask_bp: 'What was the BP?',
+  ask_weight: 'What was the weight?',
+  ask_month: 'Which month of pregnancy is it?',
+  ask_what_wrong: 'What was wrong?',
+  saved: 'Saved.',
+  name_none: 'No woman with this name was found. Please say the name again.',
+  noise_1: 'The voice was not clear, please say it once more.',
+  noise_2: 'Slowly, one thing at a time.',
+  nudge: 'I am listening.',
+  draft_saved: 'OK, saved as a draft.',
+  danger_bp: 'Attention: BP is high. Tell the ANM today.',
+  danger_sign: 'Attention: there is a danger sign. Tell the ANM today.',
+  delete_ask: 'Delete the last entry?',
+  deleted: 'Deleted.',
+  nothing_to_delete: 'There is no entry.',
+  cancelled: 'OK.',
+  service_error: 'There is a problem right now, please try again later.',
+  offline_type: 'No network. Type here instead of speaking.',
+  mic_denied: 'Microphone permission was not given. Turn on the mic in phone settings.',
+  briefing_none: 'No visits are due today.',
+  yes_or_no: 'Please say yes or no.',
+  is_correct: 'Is that right?',
+};
+
+const enByHindi = new Map<string, string>(Object.entries(say).map(([k, v]) => [v, sayEn[k as SayKey]]));
+/** English caption for a fixed spoken line, if there is one. */
+export const enFor = (hindi: string): string | undefined => enByHindi.get(hindi);
+
+export const fieldEn = {
+  month: 'Month',
+  bp: 'BP',
+  weight: 'Weight',
+  kilo: 'kg',
+  vaccine: 'Vaccine',
+  next_due: 'Next vaccine',
+  name: 'Name',
+  village: 'Village',
+  type: 'Type',
+  date: 'Date',
+  danger: 'Danger',
+} as const;
+
+export const visitTypeEn: Record<'pregnancy' | 'newborn' | 'child', string> = {
+  pregnancy: 'Pregnant',
+  newborn: 'Newborn',
+  child: 'Child',
+};
+
+export const dangerEn: Record<string, string> = {
+  high_bp: 'High BP',
+  bleeding: 'Bleeding',
+  swelling: 'Swelling',
+  fits: 'Fits',
+  high_fever: 'High fever',
+  not_feeding: 'Not feeding',
+  unconscious: 'Unconscious',
+};
+
+export const dueItemsEn: Record<string, string> = {
+  td: 'Td vaccine',
+  anc: 'ANC checkup',
+  hbnc: 'Newborn home visit',
+  mr: 'MR vaccine',
+  opv: 'OPV vaccine',
+};
+
+const ordinalEn = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
+export const monthEn = (n: number) => `${ordinalEn(n)} month`;
+
+const monthsEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export function spokenDateEn(iso: string): string {
+  const [, m, d] = iso.split('-').map(Number);
+  return `${d} ${monthsEn[m - 1]}`;
+}
+
+/** English caption of the read-back sentence. */
+export function readbackEn(p: ReadbackParts, nameEn?: string): string {
+  const parts: string[] = [];
+  if (p.name) parts.push(nameEn ?? p.name);
+  if (p.visitType) parts.push(visitTypeEn[p.visitType]);
+  if (p.month) parts.push(monthEn(p.month));
+  if (p.bp) parts.push(`BP ${p.bp[0]}/${p.bp[1]}`);
+  if (p.weight != null) parts.push(`weight ${p.weight} kg`);
+  if (p.vaccine) parts.push(`${p.vaccine} given`);
+  if (p.nextDue) parts.push(`next vaccine ${spokenDateEn(p.nextDue)}`);
+  return `${parts.join(', ')}. ${sayEn.is_correct}`;
+}
+
+export const tplEn = {
+  confirmValue: (label: string, value: string) => `Did you say ${label} ${value}? Is that right?`,
+  choiceOption: (name: string, village: string) => `${name} from ${village}`,
+  choice: (options: string[]) => (options.length === 1 ? `${options[0]}? Is that right?` : `${options.join(' or ')}?`),
+  briefingIntro: (n: number) => `Today, ${n} ${n === 1 ? 'house' : 'houses'}:`,
+  briefingItem: (name: string, village: string, work: string) => `${name}, ${village}, ${work}.`,
+  briefingOverdue: (name: string, work: string) => `${name}: ${work} is overdue.`,
+};
+
+export const doubtLabelEn = { bp: 'BP', weight: 'weight', pregnancy_month: 'month' } as const;
+
+export const uiEn = {
+  mic: 'Tap and speak',
+  micListening: 'Listening…',
+  micSpeaking: 'Speaking…',
+  continueEntry: 'Continue',
+  todayWork: "Today's work",
+  dueToday: "Today's visits",
+  noneDue: 'No visits are due today.',
+  typeLink: 'Voice not working? Type here',
+  waitingTyped: 'Type your answer below',
+  stop: 'Stop',
+  repeat: 'Repeat',
+  cancel: 'Cancel',
+  deleteLast: 'Delete last entry',
+  entryTitle: 'New entry',
+  said: 'App said',
+  heard: 'Heard',
+  register: 'Register',
+  registerTitle: 'Home visit register',
+  drafts: 'Unfinished entries (drafts)',
+  resumeDraft: 'Continue draft',
+  discardDraft: 'Delete draft',
+  dueTodayTag: 'Today',
+  overdueTag: 'Overdue',
+  savedOnPhone: 'Saved on this phone',
+  briefingTitle: "Today's work",
+  readAloud: 'Read aloud',
+  prev: 'Previous',
+  next: 'Next',
+  back: 'Back',
+  useVoice: 'Speak instead',
+  briefingListenHint: 'Say "aage" (next), "peeche" (back), "dobara boliye" (repeat) or "ruko" (stop)',
+  captionsOn: 'English captions on',
+  captionsOff: 'English captions off',
+} as const;

@@ -25,9 +25,9 @@ export type EngineInput =
   | { type: 'page_hidden' };
 
 export type Action =
-  | { type: 'say'; text: string }
+  | { type: 'say'; text: string; /** English caption for the screen; never spoken. */ en?: string }
   | { type: 'listen'; expect: Expectation }
-  | { type: 'banner'; level: 'danger' | 'info'; text: string }
+  | { type: 'banner'; level: 'danger' | 'info'; text: string; en?: string }
   | { type: 'save'; visit: Visit }
   | { type: 'discard' }
   | { type: 'delete_last' }
@@ -64,6 +64,7 @@ export interface EngineState {
   corrections: number;
   transcripts: string[];
   lastPrompt: string;
+  lastPromptEn: string;
   lastHeard: string;
   draftId: string | null;
 }
@@ -88,6 +89,7 @@ export function initialState(): EngineState {
     corrections: 0,
     transcripts: [],
     lastPrompt: '',
+    lastPromptEn: '',
     lastHeard: '',
     draftId: null,
   };

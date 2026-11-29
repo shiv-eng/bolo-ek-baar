@@ -34,7 +34,8 @@ export class Driver {
   status: DriverStatus = 'idle';
   inputMode: 'voice' | 'type' = 'voice';
   lastSaid = '';
-  banner: { level: 'danger' | 'info'; text: string } | null = null;
+  lastSaidEn = '';
+  banner: { level: 'danger' | 'info'; text: string; en?: string } | null = null;
   private epoch = 0;
   private opts: DriverOptions;
 
@@ -94,12 +95,13 @@ export class Driver {
     switch (a.type) {
       case 'say':
         this.lastSaid = a.text;
+        this.lastSaidEn = a.en ?? '';
         this.status = 'speaking';
         this.changed();
         await this.opts.port.speak(a.text);
         return;
       case 'banner':
-        this.banner = { level: a.level, text: a.text };
+        this.banner = { level: a.level, text: a.text, en: a.en };
         this.changed();
         return;
       case 'save':

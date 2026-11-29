@@ -535,3 +535,67 @@ button.big {
     print-color-adjust: exact;
   }
 }
+
+/* ---------- English captions ---------- */
+.en {
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 0.78em;
+  font-weight: 400;
+  font-style: normal;
+  opacity: 0.8;
+}
+.en-block {
+  display: block;
+  margin-top: 0.1rem;
+}
+.mic-wrap .en {
+  font-size: 0.95rem;
+}
+.topbar .captions-toggle {
+  min-width: 48px;
+  font-weight: 700;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  opacity: 0.7;
+}
+.topbar .captions-toggle.on {
+  background: #fff;
+  color: var(--brand);
+  border-color: #fff;
+  opacity: 1;
+}
+.paper th .en {
+  font-size: 0.7rem;
+}
+@media print {
+  .en {
+    display: none !important;
+  }
+}
+
+/* During an entry the mic shrinks (still at least 96 px) so the card stays in view. */
+.home.active .mic-wrap {
+  padding: 0.5rem 0 0;
+}
+.home.active .mic {
+  width: 96px;
+  height: 96px;
+}
+.home.active .mic svg {
+  width: 44px;
+  height: 44px;
+}
+.home.active .mic-label {
+  font-size: 1.1rem;
+  margin-top: 0.3rem;
+}
+.entry-card .dialogue {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: #f3f6f5;
+  border-radius: 10px;
+}
+.field.danger {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--danger);
+}

@@ -1,6 +1,6 @@
 // Dialogue engine: turn(state, input, ctx) -> { state, actions }.
 // Pure: no browser APIs, no clock, no randomness. The driver in the UI runs the actions.
-import { say, tpl, readback, doubtLabel, field, type ReadbackParts } from '../i18n/hi';
+import { say, tpl, readback, doubtLabel, field, enFor, readbackEn, tplEn, doubtLabelEn, type ReadbackParts } from '../i18n/hi';
 import { extract, type Extraction } from '../nlp/extract';
 import { detectCommand, yesNo } from '../nlp/intents';
 import { resolveChoice } from '../nlp/names';
@@ -47,13 +47,16 @@ export function turn(prev: EngineState, input: EngineInput, ctx: EngineCtx): Out
   const actions: Action[] = [];
   const out = run(s, input, ctx, actions);
   // Remember what was last said, for "दोबारा बोलिए".
-  const said = actions.filter((a): a is Extract<Action, { type: 'say' }> => a.type === 'say').map((a) => a.text);
-  if (said.length) out.state.lastPrompt = said.join(' ');
+  const said = actions.filter((a): a is Extract<Action, { type: 'say' }> => a.type === 'say');
+  if (said.length) {
+    out.state.lastPrompt = said.map((a) => a.text).join(' ');
+    out.state.lastPromptEn = said.map((a) => a.en ?? '').filter(Boolean).join(' ');
+  }
   return out;
 }
 
 function run(s: EngineState, input: EngineInput, ctx: EngineCtx, actions: Action[]): Out {
-  const sayIt = (text: string) => actions.push({ type: 'say', text });
+  const sayIt = (text: string, en: string | undefined = enFor(text)) => actions.push(en ? { type: 'say', text, en } : { type: 'say', text });
   const listen = (expect: Expectation) => {
     s.expectation = expect;
     actions.push({ type: 'listen', expect });
@@ -63,7 +66,7 @@ function run(s: EngineState, input: EngineInput, ctx: EngineCtx, actions: Action
   // ---------- helpers that need the closure ----------
 
   const goIdle = (): Out => {
-    const keep = { lastPrompt: s.lastPrompt, lastHeard: s.lastHeard };
+    const keep = { lastPrompt: s.lastPrompt, lastPromptEn: s.lastPromptEn, lastHeard: s.lastHeard };
     Object.assign(s, initialState(), keep);
     actions.push({ type: 'idle' });
     return done();
@@ -198,8 +201,8 @@ function run(s: EngineState, input: EngineInput, ctx: EngineCtx, actions: Action
     const lines: string[] = [];
     if (fresh.includes('high_bp')) lines.push(say.danger_bp);
     if (fresh.some((x) => x !== 'high_bp')) lines.push(say.danger_sign);
-    actions.push({ type: 'banner', level: 'danger', text: lines.join(' ') });
-    lines.forEach(sayIt);
+    actions.push({ type: 'banner', level: 'danger', text: lines.join(' '), en: lines.map((l) => enFor(l) ?? '').join(' ') });
+    lines.forEach((l) => sayIt(l));
     s.announcedDanger = [...s.announcedDanger, ...fresh];
   };
 
@@ -215,6 +218,12 @@ function run(s: EngineState, input: EngineInput, ctx: EngineCtx, actions: Action
       vaccine: has('vaccine_given') ? d.vaccine_given : undefined,
       nextDue: has('next_due_date') ? d.next_due_date : undefined,
     };
+  };
+
+  const sayRead = (keys: Array<keyof Visit> | 'all') => {
+    const p = partsOf(keys);
+    const nameEn = p.name && s.draft.beneficiary_id ? findBen(s.draft.beneficiary_id)?.name_en : undefined;
+    sayIt(readback(p), readbackEn(p, nameEn));
   };
 
   const askField = (field: AnswerField) => {
@@ -246,14 +255,17 @@ function run(s: EngineState, input: EngineInput, ctx: EngineCtx, actions: Action
         doubt.field === 'bp'
           ? Number.isNaN(doubt.diastolic) ? `${doubt.systolic}` : `${doubt.systolic} ${field.by} ${doubt.diastolic}`
           : `${doubt.value}`;
-      sayIt(tpl.confirmValue(doubtLabel[doubt.field], value));
+      sayIt(tpl.confirmValue(doubtLabel[doubt.field], value), tplEn.confirmValue(doubtLabelEn[doubt.field], value.replace(` ${field.by} `, '/')));
       listen({ kind: 'confirm_value', field: doubt.field });
       return done();
     }
     // 2. Name ambiguous or weak.
     if (s.candidates.length) {
-      const opts = s.candidates.map(findBen).filter((b): b is Beneficiary => !!b).map((b) => tpl.choiceOption(b.name_hi, b.village_hi));
-      sayIt(tpl.choice(opts));
+      const cands = s.candidates.map(findBen).filter((b): b is Beneficiary => !!b);
+      sayIt(
+        tpl.choice(cands.map((b) => tpl.choiceOption(b.name_hi, b.village_hi))),
+        tplEn.choice(cands.map((b) => tplEn.choiceOption(b.name_en, b.village_en))),
+      );
       listen({ kind: 'choice' });
       return done();
     }
@@ -276,13 +288,13 @@ function run(s: EngineState, input: EngineInput, ctx: EngineCtx, actions: Action
     // 6. Danger check.
     announceDanger();
     // 7. Full read-back.
-    sayIt(readback(partsOf('all')));
+    sayRead('all');
     listen({ kind: 'confirm' });
     return done();
   };
 
   const repeatQuestion = (): Out => {
-    if (s.lastPrompt) sayIt(s.lastPrompt);
+    if (s.lastPrompt) sayIt(s.lastPrompt, s.lastPromptEn || undefined);
     listen(s.expectation);
     return done();
   };
@@ -482,9 +494,9 @@ function run(s: EngineState, input: EngineInput, ctx: EngineCtx, actions: Action
         if (s.doubts.length || s.candidates.length) return next();
         announceDanger();
         if (!changed.length) {
-          sayIt(readback(partsOf('all')));
+          sayRead('all');
         } else {
-          sayIt(readback(partsOf(changed)));
+          sayRead(changed);
         }
         listen({ kind: 'confirm' });
         return done();

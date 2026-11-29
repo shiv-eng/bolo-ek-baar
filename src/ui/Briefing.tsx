@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { ui, visitTypeLabel } from '../i18n/hi';
+import { ui, uiEn, visitTypeLabel } from '../i18n/hi';
 import type { Beneficiary, Visit } from '../data/schema';
 import type { BrowserSpeechPort } from '../speech/browserPort';
 import { sttSupported } from '../speech/stt';
-import { dueList, briefingLines } from '../engine/briefing';
+import { dueList, briefingLines, briefingLinesEn } from '../engine/briefing';
 import { detectCommand } from '../nlp/intents';
 import { displayDate } from './today';
+import { En } from './captions';
 
 interface Props {
   port: BrowserSpeechPort;
@@ -22,6 +23,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export function Briefing({ port, bens, visits, today, onBack, beforeSpeak }: Props) {
   const items = dueList(bens, visits, today);
   const lines = briefingLines(items);
+  const linesEn = briefingLinesEn(items);
   const [idx, setIdx] = useState(0);
   const [reading, setReading] = useState(false);
   const run = useRef(0);
@@ -68,14 +70,19 @@ export function Briefing({ port, bens, visits, today, onBack, beforeSpeak }: Pro
   return (
     <div className="briefing">
       <div className="card-head">
-        <h2>{ui.briefingTitle}</h2>
-        <button onClick={onBack}>← {ui.back}</button>
+        <h2>
+          {ui.briefingTitle} <En>{uiEn.briefingTitle}</En>
+        </h2>
+        <button onClick={onBack}>
+          ← {ui.back} <En>{uiEn.back}</En>
+        </button>
       </div>
 
       <ol className="briefing-lines">
         {lines.map((l, i) => (
           <li key={i} className={i === idx && reading ? 'current' : ''}>
             {l}
+            <En block>{linesEn[i]}</En>
           </li>
         ))}
       </ol>
@@ -83,18 +90,26 @@ export function Briefing({ port, bens, visits, today, onBack, beforeSpeak }: Pro
       <div className="controls">
         {!reading ? (
           <button className="primary big" onClick={() => readFrom(0)}>
-            🔊 {ui.readAloud}
+            🔊 {ui.readAloud} <En>{uiEn.readAloud}</En>
           </button>
         ) : (
           <button className="stop" onClick={stop}>
-            ■ {ui.stop}
+            ■ {ui.stop} <En>{uiEn.stop}</En>
           </button>
         )}
-        <button onClick={() => readFrom(idx - 1)}>{ui.prev}</button>
-        <button onClick={() => readFrom(idx)}>{ui.repeat}</button>
-        <button onClick={() => readFrom(idx + 1)}>{ui.next}</button>
+        <button onClick={() => readFrom(idx - 1)}>
+          {ui.prev} <En>{uiEn.prev}</En>
+        </button>
+        <button onClick={() => readFrom(idx)}>
+          {ui.repeat} <En>{uiEn.repeat}</En>
+        </button>
+        <button onClick={() => readFrom(idx + 1)}>
+          {ui.next} <En>{uiEn.next}</En>
+        </button>
       </div>
-      {reading && sttSupported() && <p className="muted">{ui.briefingListenHint}</p>}
+      {reading && sttSupported() && <p className="muted">
+          {ui.briefingListenHint} <En block>{uiEn.briefingListenHint}</En>
+        </p>}
 
       {items.length > 0 && (
         <ul className="due-detail">

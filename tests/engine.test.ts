@@ -286,3 +286,30 @@ describe('more engine behaviour', () => {
     expect(saved(store)).toHaveLength(1);
   });
 });
+
+describe('English captions', () => {
+  it('every spoken line in the main flows carries an English caption', async () => {
+    const scripts: Array<Array<string | ListenResult>> = [
+      ['रेखा आठवां महीना बीपी 130 बाई 85 वज़न 61 किलो', 'नहीं, वज़न छप्पन किलो', 'हाँ'],
+      ['रानी नौवां महीना बीपी 150 बाई 100', 'हाँ'],
+      ['सुनीता सातवां महीना बीपी 120 बाई 80', 'रामपुर वाली', 'हाँ'],
+      ['रेखा बीपी 280 बाई 80', 'नहीं', '180 बाई 80', 'हाँ'],
+      ['सुनीता देवी टीटी लग गया', 'परसों', 'हाँ'],
+      ['रेखा के घर गई थी', 'दोबारा बोलिए', 'वज़न 52 किलो', 'नहीं', 'हाँ'],
+      [{ kind: 'transcript', text: '', confidence: null }, { kind: 'transcript', text: '', confidence: null }, { kind: 'silence' }, { kind: 'silence' }],
+    ];
+    for (const sc of scripts) {
+      const { actions } = await runScript(sc);
+      for (const a of actions) {
+        if (a.type === 'say') expect(a.en, a.text).toBeTruthy();
+        if (a.type === 'banner') expect(a.en, a.text).toBeTruthy();
+      }
+    }
+  });
+
+  it('the read-back caption uses the English name', async () => {
+    const { actions } = await runScript(['रेखा आठवां महीना बीपी 130 बाई 85 वज़न 61 किलो']);
+    const rb = actions.find((a) => a.type === 'say' && a.text.startsWith('रेखा सिंह'));
+    expect(rb && rb.type === 'say' && rb.en).toBe('Rekha Singh, 8th month, BP 130/85, weight 61 kg. Is that right?');
+  });
+});

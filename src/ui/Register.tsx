@@ -1,6 +1,7 @@
-import { ui, tpl, visitTypeLabel, vaccineSpoken, dangerLabel } from '../i18n/hi';
+import { ui, uiEn, fieldEn, tpl, visitTypeLabel, vaccineSpoken, dangerLabel } from '../i18n/hi';
 import type { Visit } from '../data/schema';
 import { displayDate } from './today';
+import { En } from './captions';
 
 interface Props {
   visits: Visit[];
@@ -42,7 +43,7 @@ export function Register({ visits, today, onLoadDemo, onDeleteLast }: Props) {
         </button>
         <button onClick={() => exportJson(visits, today)}>{ui.exportJson}</button>
         <button onClick={onDeleteLast} disabled={!saved.length}>
-          {ui.deleteLast}
+          {ui.deleteLast} <En>{uiEn.deleteLast}</En>
         </button>
         <button className="danger-outline" onClick={onLoadDemo}>
           {ui.loadDemo}
@@ -51,7 +52,9 @@ export function Register({ visits, today, onLoadDemo, onDeleteLast }: Props) {
 
       <article className="paper">
         <header className="paper-head">
-          <h1>{ui.registerTitle}</h1>
+          <h1>
+            {ui.registerTitle} <En>{uiEn.registerTitle}</En>
+          </h1>
           <div className="paper-meta">
             <span>{ui.appNameEn}</span>
             <span>
@@ -67,15 +70,33 @@ export function Register({ visits, today, onLoadDemo, onDeleteLast }: Props) {
             <thead>
               <tr>
                 <th>#</th>
-                <th>{ui.colDate}</th>
-                <th>{ui.colName}</th>
-                <th>{ui.colVillage}</th>
-                <th>{ui.colType}</th>
-                <th>{ui.colBp}</th>
-                <th>{ui.colWeight}</th>
-                <th>{ui.colVaccine}</th>
-                <th>{ui.colNextDue}</th>
-                <th>{ui.colDanger}</th>
+                <th>
+                  {ui.colDate} <En block>{fieldEn.date}</En>
+                </th>
+                <th>
+                  {ui.colName} <En block>{fieldEn.name}</En>
+                </th>
+                <th>
+                  {ui.colVillage} <En block>{fieldEn.village}</En>
+                </th>
+                <th>
+                  {ui.colType} <En block>{fieldEn.type}</En>
+                </th>
+                <th>
+                  {ui.colBp} <En block>{fieldEn.bp}</En>
+                </th>
+                <th>
+                  {ui.colWeight} <En block>{fieldEn.weight}</En>
+                </th>
+                <th>
+                  {ui.colVaccine} <En block>{fieldEn.vaccine}</En>
+                </th>
+                <th>
+                  {ui.colNextDue} <En block>{fieldEn.next_due}</En>
+                </th>
+                <th>
+                  {ui.colDanger} <En block>{fieldEn.danger}</En>
+                </th>
               </tr>
             </thead>
             <tbody>
