@@ -5,6 +5,7 @@ import { BrowserSpeechPort } from '../speech/browserPort';
 import { sttSupported } from '../speech/stt';
 import { IdbVisitStore, ensureSeeded, getBeneficiaries, resetDemo } from '../data/db';
 import type { Beneficiary, Visit } from '../data/schema';
+import { summaryOf } from './VisitList';
 import { dueList } from '../engine/briefing';
 import { todayLocal } from './today';
 import { Home } from './Home';
@@ -13,12 +14,11 @@ import { Briefing } from './Briefing';
 import { Banner } from './Banner';
 import { Bi, En, setCaptions, useCaptions } from './captions';
 
-type Screen = 'entry' | 'today' | 'register';
+type Screen = 'entry' | 'today';
 
 const Icon = {
   mic: <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z" />,
-  today: <path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7Zm-2 8h14v10H5V10Zm2 2v2h2v-2H7Zm4 0v2h2v-2h-2Zm4 0v2h2v-2h-2Z" />,
-  register: <path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6Zm7 1.5L18.5 9H13V3.5ZM8 12h8v2H8v-2Zm0 4h8v2H8v-2Z" />,
+  today: <path d="M12 3 2 11.5h3V21h5v-6h4v6h5v-9.5h3L12 3Z" />,
 };
 
 export function App() {
@@ -155,6 +155,16 @@ export function App() {
     [checkVoice, driver],
   );
 
+  /** 🔊 on a saved entry: read it aloud. */
+  const onListen = useCallback(
+    async (v: Visit) => {
+      await checkVoice();
+      port.cancel();
+      await port.speak(summaryOf(v, benRef.current)[0]);
+    },
+    [checkVoice, port],
+  );
+
   const goto = (s: Screen) => {
     if (s === screen) return;
     // Leaving the entry screen pauses the conversation; the entry stays open and is kept as a draft.
@@ -175,7 +185,6 @@ export function App() {
   };
 
   const dueCount = dueList(bens, store.visits, today).length;
-  const savedCount = store.visits.filter((v) => v.status === 'saved').length;
   const entryOpen = driver.state.phase === 'active';
 
   const Tab = ({ id, icon, label, badge }: { id: Screen; icon: ReactElement; label: readonly [string, string]; badge?: number | 'dot' }) => (
@@ -222,41 +231,36 @@ export function App() {
 
       <main>
         {!ready ? null : screen === 'entry' ? (
-          <Home
-            driver={driver}
-            store={store}
-            bens={bens}
-            heard={heard}
-            typeOpen={typeOpen}
-            setTypeOpen={setTypeOpen}
-            onMic={onMic}
-            onTyped={onTyped}
-            onQuick={onQuick}
-            justSaved={justSaved}
-            dueCount={dueCount}
-            openToday={() => goto('today')}
-            openRegister={() => goto('register')}
-          />
-        ) : screen === 'register' ? (
-          <Register
-            visits={store.visits}
-            today={today}
-            onLoadDemo={loadDemo}
-            onDeleteLast={() => {
-              goto('entry');
-              void driver.command('delete_last');
-            }}
-          />
+          <div className="no-print">
+            <Home
+              driver={driver}
+              store={store}
+              bens={bens}
+              today={today}
+              heard={heard}
+              typeOpen={typeOpen}
+              setTypeOpen={setTypeOpen}
+              onMic={onMic}
+              onTyped={onTyped}
+              onQuick={onQuick}
+              onListen={onListen}
+              onLoadDemo={loadDemo}
+              onDeleteLast={() => void driver.command('delete_last')}
+              justSaved={justSaved}
+            />
+          </div>
         ) : (
-          <Briefing port={port} bens={bens} visits={store.visits} today={today} beforeSpeak={checkVoice} />
+          <div className="no-print">
+            <Briefing port={port} bens={bens} visits={store.visits} today={today} beforeSpeak={checkVoice} />
+          </div>
         )}
-        {screen !== 'register' && <footer className="footer">{ui.footer}</footer>}
+        {ready && <Register visits={store.visits} today={today} />}
+        <footer className="footer no-print">{ui.footer}</footer>
       </main>
 
       <nav className="tabbar no-print" aria-label="Main">
         <Tab id="entry" icon={Icon.mic} label={ux.tabEntry} badge={entryOpen && screen !== 'entry' ? 'dot' : undefined} />
         <Tab id="today" icon={Icon.today} label={ux.tabToday} badge={dueCount || undefined} />
-        <Tab id="register" icon={Icon.register} label={ux.tabRegister} badge={savedCount || undefined} />
       </nav>
     </div>
   );

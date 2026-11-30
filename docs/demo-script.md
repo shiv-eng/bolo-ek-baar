@@ -12,7 +12,7 @@ Record on a real phone, screen plus voice. Rehearse until it works three times i
 | 0:20 to 1:10 | Core flow | Tap the mic. Say `रेखा आठवां महीना बीपी 130 बाई 85 वज़न 61 किलो`. The card fills, the read-back plays. Say `हाँ`. "सेव हो गया।" |
 | 1:10 to 1:40 | Danger case | Say `रानी नौवां महीना बीपी 150 बाई 100`. Red banner and spoken alert, then the read-back. Say `हाँ`. |
 | 1:40 to 2:10 | A failure handled | Say `सुनीता सातवां महीना बीपी 120 बाई 80`. The app asks which Sunita. Say `रामपुर वाली`. (Or show a correction: `नहीं, वज़न छप्पन किलो`.) |
-| 2:10 to 2:35 | Register | Open रजिस्टर, Print / Save as PDF, then reload the page to show nothing was lost. |
+| 2:10 to 2:35 | Entries and register | Show the entries listed under the mic and tap 🔊 सुनें on one. Open रिपोर्ट → रजिस्टर छापें / PDF, then reload the page to show nothing was lost. |
 | 2:35 to 3:00 | Honesty | What it depends on (Chrome speech service, a Hindi voice, HTTPS) and what is next. |
 
 ## Manual checklist (real Android phone, Chrome)

@@ -3,12 +3,6 @@ import type { Visit } from '../data/schema';
 import { displayDate } from './today';
 import { Bi, En } from './captions';
 
-interface Props {
-  visits: Visit[];
-  today: string;
-  onLoadDemo: () => void;
-  onDeleteLast: () => void;
-}
 
 /** Stats from real, measured `duration_ms` on this device. Shown only with 3 or more entries. */
 export function statsLine(visits: Visit[]): string | null {
@@ -29,24 +23,13 @@ function exportJson(visits: Visit[], today: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Past visits as a paper-register page. Print / Save as PDF uses the browser's print dialog. */
-export function Register({ visits, today, onLoadDemo, onDeleteLast }: Props) {
+/** The paper-register page. On screen it is hidden; "रजिस्टर छापें / PDF" prints it through the browser's print dialog. */
+export function Register({ visits, today }: { visits: Visit[]; today: string }) {
   const saved = visits.filter((v) => v.status === 'saved').sort((a, b) => a.visit_date.localeCompare(b.visit_date) || a.created_at.localeCompare(b.created_at));
-  const drafts = visits.filter((v) => v.status === 'draft');
   const stats = statsLine(visits);
 
   return (
-    <div className="register">
-      <div className="register-actions no-print">
-        <button className="primary" onClick={() => window.print()}>
-          {ui.print}
-        </button>
-        <button onClick={() => exportJson(visits, today)}>{ui.exportJson}</button>
-        <button onClick={onDeleteLast} disabled={!saved.length}>
-          {ui.deleteLast} <En>{uiEn.deleteLast}</En>
-        </button>
-      </div>
-
+    <div className="register print-only">
       <article className="paper">
         <header className="paper-head">
           <h1>
@@ -124,8 +107,33 @@ export function Register({ visits, today, onLoadDemo, onDeleteLast }: Props) {
           <p>{ui.footer}</p>
         </footer>
       </article>
+    </div>
+  );
+}
 
-      <details className="demo-tools no-print">
+/** Report tools for the ANM / supervisor, kept below the ASHA's own entries. */
+export function ReportTools({ visits, today, onLoadDemo, onDeleteLast }: { visits: Visit[]; today: string; onLoadDemo: () => void; onDeleteLast: () => void }) {
+  const savedCount = visits.filter((v) => v.status === 'saved').length;
+  return (
+    <details className="report no-print">
+      <summary>
+        📄 <Bi pair={ux.report} />
+      </summary>
+      <div className="report-body">
+        <button className="secondary" onClick={() => window.print()} disabled={!savedCount}>
+          🖨 <Bi pair={ux.printReport} />
+        </button>
+        <button className="secondary" onClick={() => exportJson(visits, today)} disabled={!savedCount}>
+          ⬇ <Bi pair={ux.exportFile} />
+        </button>
+        <button className="danger-outline" onClick={onDeleteLast} disabled={!savedCount}>
+          🗑 <Bi pair={ux.deleteLast} />
+        </button>
+        <p className="muted">
+          {ui.localOnly}
+        </p>
+      </div>
+      <details className="demo-tools">
         <summary>
           <Bi pair={ux.demoTools} />
         </summary>
@@ -134,12 +142,6 @@ export function Register({ visits, today, onLoadDemo, onDeleteLast }: Props) {
           {ui.loadDemo}
         </button>
       </details>
-
-      {drafts.length > 0 && (
-        <p className="muted no-print">
-          {ui.drafts}: {drafts.length}
-        </p>
-      )}
-    </div>
+    </details>
   );
 }

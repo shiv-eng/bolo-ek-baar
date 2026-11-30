@@ -2,7 +2,7 @@ import {
   field,
   fieldEn,
   ui,
-  uiEn,
+  ux,
   ordinals,
   vaccineSpoken,
   visitTypeLabel,
@@ -15,15 +15,16 @@ import {
 } from '../i18n/hi';
 import type { EngineState } from '../engine/state';
 import type { Beneficiary } from '../data/schema';
-import { En } from './captions';
+import { typeIcon } from './VisitList';
+import { Bi, En } from './captions';
 
 type Status = 'filled' | 'missing' | 'doubt' | 'danger';
 
-function Field({ label, labelEn, value, valueEn, status }: { label: string; labelEn: string; value: string; valueEn?: string; status: Status }) {
+function Field({ icon, label, labelEn, value, valueEn, status }: { icon: string; label: string; labelEn: string; value: string; valueEn?: string; status: Status }) {
   return (
     <div className={`field ${status}`}>
       <span className="field-label">
-        {label} <En>{labelEn}</En>
+        <span aria-hidden>{icon}</span> {label} <En>{labelEn}</En>
       </span>
       <span className="field-value">{value || ui.missing}</span>
       {value && valueEn && valueEn !== value && <En block>{valueEn}</En>}
@@ -69,14 +70,12 @@ export function EntryCard({ state, bens }: { state: EngineState; bens: Beneficia
   return (
     <section className="entry-card" aria-live="polite">
       <h2>
-        {ui.entryTitle} <En>{uiEn.entryTitle}</En>
-        <span className="legend" aria-hidden>
-          <i className="lg filled" /> <i className="lg doubt" /> <i className="lg missing" />
-        </span>
+        <Bi pair={ux.thisEntry} />
       </h2>
       <div className="fields">
-        <Field label={field.name} labelEn={fieldEn.name} value={nameValue} valueEn={nameEn} status={nameStatus} />
+        <Field icon="👤" label={field.name} labelEn={fieldEn.name} value={nameValue} valueEn={nameEn} status={nameStatus} />
         <Field
+          icon={d.visit_type ? typeIcon[d.visit_type] : '🏠'}
           label={field.type}
           labelEn={fieldEn.type}
           value={d.visit_type ? visitTypeLabel[d.visit_type] : ''}
@@ -85,6 +84,7 @@ export function EntryCard({ state, bens }: { state: EngineState; bens: Beneficia
         />
         {(d.visit_type === 'pregnancy' || d.pregnancy_month != null || mD) && (
           <Field
+            icon="📆"
             label={field.month}
             labelEn={fieldEn.month}
             value={mD && 'value' in mD ? `${mD.value}?` : d.pregnancy_month ? ordinals[d.pregnancy_month] : ''}
@@ -92,14 +92,16 @@ export function EntryCard({ state, bens }: { state: EngineState; bens: Beneficia
             status={mD ? 'doubt' : d.pregnancy_month ? 'filled' : 'missing'}
           />
         )}
-        <Field label={field.bp} labelEn={fieldEn.bp} value={bpValue} status={bpStatus} />
+        <Field icon="🩺" label={field.bp} labelEn={fieldEn.bp} value={bpValue} status={bpStatus} />
         <Field
+          icon="⚖️"
           label={`${field.weight} (${field.kilo})`}
           labelEn={`${fieldEn.weight} (${fieldEn.kilo})`}
           value={wD && 'value' in wD ? `${wD.value}?` : d.weight_kg != null ? String(d.weight_kg) : ''}
           status={wD ? 'doubt' : d.weight_kg != null ? 'filled' : 'missing'}
         />
         <Field
+          icon="💉"
           label={field.vaccine}
           labelEn={fieldEn.vaccine}
           value={d.vaccine_given ? vaccineSpoken[d.vaccine_given] ?? d.vaccine_given : ''}
@@ -107,6 +109,7 @@ export function EntryCard({ state, bens }: { state: EngineState; bens: Beneficia
           status={d.vaccine_given ? 'filled' : 'missing'}
         />
         <Field
+          icon="📅"
           label={field.next_due}
           labelEn={fieldEn.next_due}
           value={d.next_due_date ? spokenDate(d.next_due_date) : ''}
@@ -115,6 +118,7 @@ export function EntryCard({ state, bens }: { state: EngineState; bens: Beneficia
         />
         {danger.length > 0 && (
           <Field
+            icon="⚠"
             label={field.danger}
             labelEn={fieldEn.danger}
             value={danger.map((x) => dangerLabel[x]).join(', ')}

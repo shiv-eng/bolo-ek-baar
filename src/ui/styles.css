@@ -387,20 +387,6 @@ main {
 .saved-summary {
   margin: 0.4rem 0 0.6rem;
 }
-.today-link {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  text-align: left;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: var(--radius);
-  padding: 0.75rem 1rem;
-  font-weight: 600;
-  margin-top: 0.75rem;
-}
-
 /* ---------- cards ---------- */
 .card,
 .entry-card {
@@ -604,35 +590,27 @@ h2 {
 .entry-actions .ghost .en {
   font-size: 0.68rem;
 }
+.entry-actions .ghost {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  font-weight: 700;
+  min-height: 72px;
+}
+.entry-actions .ghost.cancel {
+  color: var(--danger);
+}
+.ea-icon {
+  font-size: 1.3rem;
+  line-height: 1;
+}
 
 /* ---------- entry card ---------- */
 .entry-card h2 {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-}
-.legend {
-  margin-left: auto;
-  display: inline-flex;
-  gap: 4px;
-}
-.lg {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  border: 2px solid;
-}
-.lg.filled {
-  background: var(--ok-bg);
-  border-color: var(--ok-line);
-}
-.lg.doubt {
-  background: var(--doubt-bg);
-  border-color: var(--doubt-line);
-}
-.lg.missing {
-  background: var(--miss-bg);
-  border-color: var(--miss-line);
 }
 .fields {
   display: grid;
@@ -749,12 +727,6 @@ button.big {
 }
 
 /* ---------- register (paper page) ---------- */
-.register-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
 .paper {
   background: #fffdf6;
   border: 1px solid #c9c0a8;
@@ -908,15 +880,173 @@ button.big {
   border-radius: 14px;
   padding: 0.35rem 0.85rem;
 }
-.register-actions button {
-  flex: 1 1 140px;
-}
-.register-actions .primary {
-  flex-basis: 100%;
-}
-
 .banner.info {
   font-weight: 500;
   font-size: 0.82rem;
   padding: 0.55rem 0.8rem;
+}
+
+/* ---------- main screen: entries list ---------- */
+.text-btn {
+  margin-top: 0.6rem;
+  border: none;
+  background: transparent;
+  color: var(--brand);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.visits {
+  margin-top: 1.25rem;
+}
+.visits h2,
+.older summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.15rem;
+}
+.count {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 0.9rem;
+  display: inline-grid;
+  place-items: center;
+}
+.empty {
+  background: var(--surface);
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+  text-align: center;
+  color: var(--muted);
+  margin: 0;
+}
+.visit-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.visit {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--ok-line);
+  border-radius: var(--radius);
+  padding: 0.7rem 0.8rem;
+}
+.visit.danger {
+  border-left-color: var(--danger);
+  background: #fff8f7;
+}
+.visit.new {
+  box-shadow: 0 0 0 3px var(--ok-bg);
+}
+.visit-top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.visit-icon {
+  font-size: 1.9rem;
+  line-height: 1;
+}
+.visit-who {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.visit-who strong {
+  font-size: 1.15rem;
+}
+.visit-sub {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.listen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 64px;
+  min-height: 56px;
+  padding: 0.2rem 0.5rem;
+  border: 2px solid var(--brand);
+  color: var(--brand);
+  font-size: 1.2rem;
+  line-height: 1.1;
+}
+.listen-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+.vchip {
+  background: var(--brand-2);
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.visit-danger {
+  margin-top: 0.5rem;
+  color: var(--danger);
+  font-weight: 700;
+}
+.older {
+  margin-top: 1rem;
+}
+.older summary {
+  cursor: pointer;
+  min-height: 48px;
+  color: var(--muted);
+}
+.older .visit-list {
+  margin-top: 0.4rem;
+}
+
+/* ---------- report tools (for the supervisor) ---------- */
+.report {
+  margin-top: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0 1rem;
+}
+.report > summary {
+  cursor: pointer;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.report-body {
+  display: grid;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+.report .demo-tools {
+  margin: 0.25rem 0 0.75rem;
+}
+
+/* The paper register exists only for printing. */
+.print-only {
+  display: none;
+}
+@media print {
+  .print-only {
+    display: block;
+  }
 }

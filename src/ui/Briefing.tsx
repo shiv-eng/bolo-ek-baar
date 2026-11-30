@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { ui, uiEn, visitTypeLabel } from '../i18n/hi';
+import { ui, uiEn, ux, visitTypeLabel } from '../i18n/hi';
 import type { Beneficiary, Visit } from '../data/schema';
 import type { BrowserSpeechPort } from '../speech/browserPort';
 import { sttSupported } from '../speech/stt';
 import { dueList, briefingLines, briefingLinesEn } from '../engine/briefing';
 import { detectCommand } from '../nlp/intents';
 import { displayDate } from './today';
-import { En } from './captions';
+import { Bi, En } from './captions';
 
 interface Props {
   port: BrowserSpeechPort;
@@ -70,7 +70,7 @@ export function Briefing({ port, bens, visits, today, beforeSpeak }: Props) {
     <div className="briefing">
       <div className="card-head">
         <h2>
-          {ui.briefingTitle} <En>{uiEn.briefingTitle}</En>
+          <Bi pair={ux.dueTitle} />
         </h2>
       </div>
 
