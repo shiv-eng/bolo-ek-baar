@@ -35,6 +35,10 @@ export default defineConfig({
         // App shell, bundled font files and icons are precached so the app opens offline.
         globPatterns: ['**/*.{js,css,html,svg,png,woff,woff2}'],
         navigateFallback: 'index.html',
+        // A new version takes over by itself. Without this, a phone that opened an older build keeps
+        // showing it, because only the new page code knows how to ask the new service worker to activate.
+        skipWaiting: true,
+        clientsClaim: true,
       },
     }),
   ],

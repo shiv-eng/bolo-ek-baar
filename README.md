@@ -135,7 +135,7 @@ Choices made where the PRD left room, picking the simplest option that needs no 
 20. **Two tabs, pause instead of stop.** Navigation is a fixed bottom bar with two tabs, **बोलें** and **आज के घर**. Leaving the entry tab mid-entry pauses the conversation and keeps a draft; a dot on the entry tab shows that an entry is still open. The mic button during an entry pauses and continues; it never ends the entry.
 21. **Stats footer** shows the average time per saved entry and the total number of spoken corrections, computed from real `duration_ms` values on the device, and only when there are 3 or more saved entries.
 22. **No separate register screen.** Saved visits are listed on the main screen, under the mic, as large cards with icons and a 🔊 button that reads the entry aloud. This matches how an ASHA thinks ("I spoke it, now it is in my list") and needs no reading. The paper-style register table is kept only as the print / PDF output for the ANM or supervisor, and its buttons sit in a folded report section with the demo tools, so they cannot be mistaken for everyday buttons.
-23. **The app updates itself.** The service worker checks for a new version on every open and switches to it immediately, so nobody keeps seeing an old cached screen after a release.
+23. **The app updates itself.** The service worker checks for a new version on every open, activates it without waiting (`skipWaiting`, `clientsClaim`) and the page reloads into it, so nobody keeps seeing an old cached screen after a release. Without this, a phone that once opened an older build stayed on it.
 
 ## Roadmap
 
