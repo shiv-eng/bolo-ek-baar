@@ -187,7 +187,15 @@ export function App() {
   const dueCount = dueList(bens, store.visits, today).length;
   const entryOpen = driver.state.phase === 'active';
 
-  const Tab = ({ id, icon, label, badge }: { id: Screen; icon: ReactElement; label: readonly [string, string]; badge?: number | 'dot' }) => (
+  // A new entry, a new question or a danger warning: bring the top of the screen into view,
+  // so the warning and the question are never left above the fold after typing lower down.
+  const bannerText = driver.banner?.text;
+  const lastSaid = driver.lastSaid;
+  useEffect(() => {
+    if (screen === 'entry') window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [entryOpen, bannerText, lastSaid, screen]);
+
+  const Tab =({ id, icon, label, badge }: { id: Screen; icon: ReactElement; label: readonly [string, string]; badge?: number | 'dot' }) => (
     <button
       className={`tab ${screen === id ? 'active' : ''}`}
       onClick={() => goto(id)}

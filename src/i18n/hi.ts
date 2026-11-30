@@ -459,6 +459,7 @@ export const ux = {
   exportFile: ['फ़ाइल डाउनलोड करें', 'Download file (JSON)'],
   deleteLast: ['पिछली एंट्री हटाएँ', 'Delete last entry'],
   thisEntry: ['अभी की एंट्री', 'This entry'],
+  localOnly: ['एंट्री सिर्फ़ इसी फ़ोन में रहती हैं। किसी सर्वर या सरकारी सिस्टम पर नहीं जातीं।', 'Entries stay only on this phone. Nothing is sent to any server or government system.'],
   dueTitle: ['आज किसके घर जाना है', 'Whose house to visit today'],
   english: ['English', 'English captions'],
 } as const satisfies Record<string, readonly [string, string]>;

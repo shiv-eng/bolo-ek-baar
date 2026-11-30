@@ -130,7 +130,8 @@ export function ReportTools({ visits, today, onLoadDemo, onDeleteLast }: { visit
           🗑 <Bi pair={ux.deleteLast} />
         </button>
         <p className="muted">
-          {ui.localOnly}
+          {ux.localOnly[0]}
+          <En block>{ux.localOnly[1]}</En>
         </p>
       </div>
       <details className="demo-tools">
