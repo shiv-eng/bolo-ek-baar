@@ -1050,3 +1050,78 @@ button.big {
     display: block;
   }
 }
+
+/* ---------- simpler entry screen ---------- */
+.question {
+  margin: 0 0 0.5rem;
+  padding: 0.6rem 0.9rem 2.4rem;
+}
+.question .status {
+  display: inline-flex;
+  padding: 0.15rem 0.6rem;
+  margin-bottom: 0.4rem;
+  font-size: 0.85rem;
+}
+.q-text {
+  font-size: 1.35rem;
+}
+.entry-card h2 {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.visit-top.doubt .visit-who strong {
+  color: var(--doubt-line);
+}
+.vchip.doubt {
+  background: var(--doubt-bg);
+  color: #7a4d0b;
+  outline: 2px solid var(--doubt-line);
+}
+.vchip.danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-weight: 700;
+}
+
+/* ---------- today's houses ---------- */
+.briefing h2 {
+  font-size: 1.25rem;
+  margin: 0.25rem 0 0.1rem;
+}
+.due-summary {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+}
+.briefing .visit-list {
+  margin-top: 0.9rem;
+}
+.visit.house {
+  border-left-color: var(--brand);
+}
+.visit.house.overdue {
+  border-left-color: var(--danger);
+}
+.visit.house.current {
+  background: var(--doubt-bg);
+  box-shadow: 0 0 0 3px var(--doubt-line);
+}
+.reading-controls {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1fr;
+  gap: 0.5rem;
+}
+.reading-controls .stop {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+  font-weight: 700;
+}
+.question .status {
+  flex-wrap: wrap;
+  column-gap: 0.4rem;
+  row-gap: 0;
+}
+.question .status .en {
+  flex-basis: 100%;
+  padding-left: 1rem;
+}

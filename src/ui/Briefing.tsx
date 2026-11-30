@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ui, uiEn, ux, visitTypeLabel } from '../i18n/hi';
+import { ui, uiEn, ux, visitTypeLabel, dueSummary } from '../i18n/hi';
+import { typeIcon } from './VisitList';
 import type { Beneficiary, Visit } from '../data/schema';
 import type { BrowserSpeechPort } from '../speech/browserPort';
 import { sttSupported } from '../speech/stt';
-import { dueList, briefingLines, briefingLinesEn } from '../engine/briefing';
+import { dueList, briefingLines } from '../engine/briefing';
 import { detectCommand } from '../nlp/intents';
 import { displayDate } from './today';
 import { Bi, En } from './captions';
@@ -22,7 +23,6 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export function Briefing({ port, bens, visits, today, beforeSpeak }: Props) {
   const items = dueList(bens, visits, today);
   const lines = briefingLines(items);
-  const linesEn = briefingLinesEn(items);
   const [idx, setIdx] = useState(0);
   const [reading, setReading] = useState(false);
   const run = useRef(0);
@@ -66,53 +66,67 @@ export function Briefing({ port, bens, visits, today, beforeSpeak }: Props) {
     if (run.current === my) setReading(false);
   };
 
+  // briefingLines() starts with a summary line when anyone is due today; house k is read on line k + offset.
+  const offset = items.some((i) => !i.overdue) ? 1 : 0;
+  const currentItem = reading ? idx - offset : -1;
+  const [summary, summaryEn] = dueSummary(items.length);
+
   return (
     <div className="briefing">
-      <div className="card-head">
-        <h2>
-          <Bi pair={ux.dueTitle} />
-        </h2>
-      </div>
+      <h2>
+        <Bi pair={ux.dueTitle} />
+      </h2>
+      <p className="due-summary">
+        {summary}
+        <En block>{summaryEn}</En>
+      </p>
 
-      <ol className="briefing-lines">
-        {lines.map((l, i) => (
-          <li key={i} className={i === idx && reading ? 'current' : ''}>
-            {l}
-            <En block>{linesEn[i]}</En>
-          </li>
-        ))}
-      </ol>
-
-      <div className="controls">
-        {!reading ? (
-          <button className="primary big" onClick={() => readFrom(0)}>
-            🔊 {ui.readAloud} <En>{uiEn.readAloud}</En>
+      {!reading ? (
+        <button className="primary big wide" onClick={() => readFrom(0)}>
+          🔊 {ui.readAloud} <En>{uiEn.readAloud}</En>
+        </button>
+      ) : (
+        <div className="reading-controls">
+          <button onClick={() => readFrom(idx - 1)} aria-label={ui.prev}>
+            ◀ {ui.prev}
           </button>
-        ) : (
           <button className="stop" onClick={stop}>
             ■ {ui.stop} <En>{uiEn.stop}</En>
           </button>
-        )}
-        <button onClick={() => readFrom(idx - 1)}>
-          {ui.prev} <En>{uiEn.prev}</En>
-        </button>
-        <button onClick={() => readFrom(idx)}>
-          {ui.repeat} <En>{uiEn.repeat}</En>
-        </button>
-        <button onClick={() => readFrom(idx + 1)}>
-          {ui.next} <En>{uiEn.next}</En>
-        </button>
-      </div>
-      {reading && sttSupported() && <p className="muted">
+          <button onClick={() => readFrom(idx + 1)} aria-label={ui.next}>
+            {ui.next} ▶
+          </button>
+        </div>
+      )}
+      {reading && sttSupported() && (
+        <p className="muted">
           {ui.briefingListenHint} <En block>{uiEn.briefingListenHint}</En>
-        </p>}
+        </p>
+      )}
 
       {items.length > 0 && (
-        <ul className="due-detail">
-          {items.map((i) => (
-            <li key={i.beneficiary.id}>
-              <strong>{i.beneficiary.name_hi}</strong> · {i.beneficiary.village_hi} · {visitTypeLabel[i.beneficiary.visit_type]} · {i.work}
-              {i.overdue && <span className="tag overdue">{ui.overdueTag} ({displayDate(i.due_date)})</span>}
+        <ul className="visit-list">
+          {items.map((i, k) => (
+            <li key={i.beneficiary.id} className={`visit house ${i.overdue ? 'overdue' : ''} ${k === currentItem ? 'current' : ''}`}>
+              <div className="visit-top">
+                <span className="visit-icon" aria-hidden>
+                  {typeIcon[i.beneficiary.visit_type]}
+                </span>
+                <span className="visit-who">
+                  <strong>{i.beneficiary.name_hi}</strong>
+                  <span className="visit-sub">
+                    {i.beneficiary.village_hi} · {visitTypeLabel[i.beneficiary.visit_type]}
+                  </span>
+                </span>
+              </div>
+              <div className="chips">
+                <span className="vchip">📝 {i.work}</span>
+                {i.overdue && (
+                  <span className="vchip danger">
+                    {ui.overdueTag} · {displayDate(i.due_date)}
+                  </span>
+                )}
+              </div>
             </li>
           ))}
         </ul>

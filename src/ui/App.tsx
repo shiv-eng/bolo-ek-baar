@@ -223,9 +223,6 @@ export function App() {
               <Bi pair={ux.offline} />
             </span>
           )}
-          <span className="chip saved" title={ui.localOnly}>
-            ✓ {ux.savedShort[0]}
-          </span>
           <button className={`switch ${captions ? 'on' : ''}`} role="switch" aria-checked={captions} onClick={() => setCaptions(!captions)} title={ux.english[1]}>
             <span className="switch-track">
               <span className="switch-thumb" />

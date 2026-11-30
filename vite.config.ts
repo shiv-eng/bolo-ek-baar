@@ -39,6 +39,8 @@ export default defineConfig({
         // showing it, because only the new page code knows how to ask the new service worker to activate.
         skipWaiting: true,
         clientsClaim: true,
+        // Reloads pages still showing an old copy once the new version is active (public/sw-reload.js).
+        importScripts: ['sw-reload.js'],
       },
     }),
   ],
